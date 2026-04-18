@@ -1,0 +1,167 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Card Styles */
+    .stat-card-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        color: white;
+        padding: 30px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 20px rgba(118, 75, 162, 0.3);
+        border: none;
+    }
+    
+    .stat-card-gradient .icon-bg {
+        position: absolute;
+        right: -20px; bottom: -20px;
+        font-size: 8rem; opacity: 0.1;
+        transform: rotate(-15deg);
+    }
+
+    /* Table Styles */
+    .user-table-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+        border: none;
+        overflow: hidden;
+    }
+
+    .custom-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+    
+    .custom-table thead th {
+        background-color: #f8f9fa; color: #8898aa;
+        font-size: 0.75rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 1px;
+        border: none; padding: 15px 20px;
+    }
+
+    .custom-table tbody tr {
+        background-color: #fff;
+        transition: transform 0.2s ease;
+    }
+    .custom-table tbody tr:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+    .custom-table td {
+        padding: 20px; vertical-align: middle;
+        border-bottom: 1px solid #f1f1f1;
+        color: #525f7f; font-size: 0.9rem;
+    }
+    
+    .avatar-initial {
+        width: 40px; height: 40px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; color: #fff; font-size: 1.1rem; margin-right: 15px;
+    }
+    .bg-grad-1 { background: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 100%); }
+    .bg-grad-2 { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+    .bg-grad-3 { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); }
+</style>
+
+<div class="container-fluid p-0">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">User Management</h4>
+            <p class="text-muted small mb-0">Overview of all registered customers.</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card-gradient">
+                <h5 class="text-white-50 text-uppercase small fw-bold mb-2">Total Registered Users</h5>
+                <h2>{{ total_users }}</h2>
+                <div class="icon-bg"><i class="fa fa-users"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="user-table-card">
+        <div class="card-header bg-white border-0 py-3 px-4 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0">Registered Users List</h5>
+            
+            <div style="width: 250px;">
+                <input type="text" id="userSearch" class="form-control form-control-sm border-light bg-light" placeholder="Search users...">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="custom-table" id="usersTable">
+                <thead>
+                    <tr>
+                        <th>User Profile</th>
+                        <th>Contact Info</th>
+                        <th>Gender</th>
+                        <th>Date of Birth</th>
+                        <th>Address</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-initial {% if forloop.counter|divisibleby:2 %}bg-grad-1{% else %}bg-grad-2{% endif %}">
+                                    {{ u.user.username|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold text-dark">{{ u.user.username }}</h6>
+                                    <small class="text-muted">ID: #{{ u.user.id }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="mb-1 text-dark fw-medium">{{ u.user.email }}</span>
+                                <span class="text-muted small">{{ u.phone }}</span>
+                            </div>
+                        </td>
+                        <td>{{ u.gender|title }}</td>
+                        <td>{{ u.dob|date:"d M, Y" }}</td>
+                        <td><span class="text-muted small">{{ u.address|truncatechars:20 }}</span></td>
+                        <td><span class="badge bg-success bg-opacity-10 text-success px-3 py-1 rounded-pill">Active</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr id="noDataRow">
+                        <td colspan="6" class="text-center py-5">
+                            <p class="text-muted">No users found.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const searchInput = document.getElementById('userSearch');
+        const table = document.getElementById('usersTable');
+        
+        if(searchInput && table) {
+            searchInput.addEventListener('keyup', function() {
+                const searchText = this.value.toLowerCase();
+                const rows = table.querySelectorAll('tbody tr:not(#noDataRow)');
+                let hasVisibleRow = false;
+
+                rows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    if (text.includes(searchText)) {
+                        row.style.display = '';
+                        hasVisibleRow = true;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

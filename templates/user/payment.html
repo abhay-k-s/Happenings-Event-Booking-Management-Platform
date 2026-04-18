@@ -1,0 +1,184 @@
+{% extends "user/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* --- BEYOND ULTRA PRO: PAYMENT VAULT --- */
+    .payment-wrapper {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.05), transparent);
+        padding: 60px 20px;
+    }
+
+    .glass-payment-card {
+        background: rgba(10, 10, 10, 0.8);
+        backdrop-filter: blur(30px) saturate(180%);
+        border: 1px solid var(--neon-border);
+        border-radius: 40px;
+        padding: 50px;
+        width: 100%;
+        max-width: 500px;
+        box-shadow: 0 50px 100px rgba(0,0,0,0.7);
+    }
+
+    .payment-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .payment-header i {
+        font-size: 2.5rem;
+        color: var(--primary);
+        margin-bottom: 15px;
+        filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.5));
+    }
+
+    .payment-header h2 {
+        font-family: 'Rajdhani';
+        font-weight: 800;
+        font-size: 2.5rem;
+        letter-spacing: -1px;
+        color: #fff;
+    }
+
+    /* --- FORM GROUPING --- */
+    .form-group-pro {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label-pro {
+        color: #64748b;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 2.5px;
+        font-weight: 800;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .input-glass {
+        background: rgba(255, 255, 255, 0.03) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 16px !important;
+        color: white !important;
+        padding: 14px 20px !important;
+        width: 100%;
+        transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .input-glass:focus {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 30px rgba(99, 102, 241, 0.2) !important;
+        outline: none;
+    }
+
+    /* Card Number Icon Group */
+    .input-group-glass {
+        position: relative;
+    }
+
+    .input-group-glass i {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        font-size: 1.2rem;
+    }
+
+    .btn-pay-neon {
+        background: #fff;
+        color: #000;
+        border: none;
+        padding: 18px;
+        border-radius: 100px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        width: 100%;
+        margin-top: 20px;
+        transition: 0.4s;
+        box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+        cursor: pointer;
+    }
+
+    .btn-pay-neon:hover {
+        background: var(--primary);
+        color: #fff;
+        box-shadow: 0 15px 40px rgba(99, 102, 241, 0.4);
+        transform: translateY(-5px);
+    }
+
+    .security-info {
+        text-align: center;
+        margin-top: 25px;
+        opacity: 0.5;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+</style>
+
+<div class="payment-wrapper">
+    <div class="glass-payment-card">
+        
+        <div class="payment-header">
+            <i class="fa-solid fa-shield-halved"></i>
+            <h2>SECURE <span class="text-primary">VAULT.</span></h2>
+            <p class="text-muted small uppercase fw-bold" style="letter-spacing: 2px;">Finalizing Reservation</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group-pro">
+                <label class="form-label-pro">Card Holder</label>
+                <input type="text" name="name" class="input-glass" placeholder="NAME AS ON CARD" required>
+            </div>
+
+            <div class="form-group-pro">
+                <label class="form-label-pro">Card Details</label>
+                <div class="input-group-glass">
+                    <input type="text" name="account_number" class="input-glass" placeholder="0000 0000 0000 0000" maxlength="16" required>
+                    <i class="fa-brands fa-cc-visa"></i>
+                </div>
+            </div>
+
+            <div class="form-group-pro">
+                <label class="form-label-pro">Bank IFSC</label>
+                <input type="text" name="ifsc" class="input-glass text-uppercase" placeholder="BANK0001234" required>
+            </div>
+
+            <div class="row">
+                <div class="col-6">
+                    <div class="form-group-pro">
+                        <label class="form-label-pro">Expiry</label>
+                        <input type="month" class="input-glass" required>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="form-group-pro">
+                        <label class="form-label-pro">Security Code</label>
+                        <input type="password" name="cvc" class="input-glass" placeholder="CVC" maxlength="3" required>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-pay-neon">
+                Complete Payment <i class="fa-solid fa-lock-keyhole ms-2"></i>
+            </button>
+
+            <div class="security-info text-white">
+                <i class="fa-solid fa-certificate me-1"></i> 
+                256-BIT SSL ENCRYPTED GATEWAY
+            </div>
+        </form>
+    </div>
+</div>
+
+<br><br>
+
+{% endblock content %}

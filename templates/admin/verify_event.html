@@ -1,0 +1,228 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Reuse specific table styles for this page */
+    .event-card-table {
+        border-collapse: separate; 
+        border-spacing: 0 15px; 
+        width: 100%;
+    }
+    
+    .event-card-table thead th {
+        color: #8898aa; 
+        font-size: 0.75rem; 
+        font-weight: 700; 
+        text-transform: uppercase; 
+        letter-spacing: 1px; 
+        border: none; 
+        padding: 10px 20px;
+    }
+
+    .event-card-table tbody tr.event-row {
+        background: #fff;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.02);
+        transition: transform 0.2s;
+    }
+    
+    .event-card-table tbody tr.event-row:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    }
+
+    .event-card-table td {
+        padding: 20px;
+        vertical-align: middle;
+        border: none;
+        color: #525f7f;
+        font-size: 0.9rem;
+    }
+    
+    .event-card-table td:first-child { border-radius: 10px 0 0 10px; }
+    .event-card-table td:last-child { border-radius: 0 10px 10px 0; }
+
+    /* Custom Badges */
+    .badge-soft { padding: 5px 10px; border-radius: 5px; font-size: 0.75rem; font-weight: 600; }
+    .badge-soft-primary { background: #e0f2fe; color: #0369a1; }
+    .badge-soft-warning { background: #fef3c7; color: #b45309; }
+    
+    .info-label { font-size: 0.75rem; color: #8898aa; text-transform: uppercase; display: block; margin-bottom: 2px; }
+    .info-value { font-weight: 600; color: #32325d; }
+
+    /* Action Buttons */
+    .btn-action { width: 35px; height: 35px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: 0.2s; border: none; }
+    .btn-approve { background: #dcfce7; color: #16a34a; }
+    .btn-approve:hover { background: #16a34a; color: white; }
+    .btn-reject { background: #fee2e2; color: #dc2626; }
+    .btn-reject:hover { background: #dc2626; color: white; }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0">Verify Events</h4>
+            <p class="text-muted small mb-0">Review pending event submissions from organizers.</p>
+        </div>
+        
+        <div class="btn-group shadow-sm" role="group" aria-label="Status filter">
+            <button type="button" class="btn btn-sm btn-secondary filter-btn" data-filter="all" id="btn-all">All</button>
+            <button type="button" class="btn btn-sm btn-outline-warning filter-btn" data-filter="pending" id="btn-pending">Pending</button>
+            <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="approved" id="btn-approved">Approved</button>
+            <button type="button" class="btn btn-sm btn-outline-danger filter-btn" data-filter="rejected" id="btn-rejected">Rejected</button>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="event-card-table">
+            <thead>
+                <tr>
+                    <th>Organizer</th>
+                    <th>Event Details</th>
+                    <th>Date & Venue</th>
+                    <th>Ticket Info</th>
+                    <th>Status / Action</th>
+                </tr>
+            </thead>
+            <tbody id="event-table-body">
+                {% for i in events %}
+                <tr class="event-row" data-status="{{ i.status }}">
+                    <td style="min-width: 250px;">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-light rounded-circle text-primary d-flex align-items-center justify-content-center fw-bold me-3" 
+                                 style="width: 45px; height: 45px; font-size: 1.2rem;">
+                                {{ i.organizer.user.first_name|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark">{{ i.organizer.user.first_name }}</h6>
+                                <small class="text-muted d-block">{{ i.organizer.user.email }}</small>
+                                <small class="text-muted"><i class="fa fa-phone me-1"></i> {{ i.organizer.phone }}</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td style="min-width: 200px;">
+                        <span class="badge-soft badge-soft-primary mb-2 d-inline-block">{{ i.gener }}</span>
+                        <h6 class="fw-bold mb-1 text-dark">{{ i.title }}</h6>
+                        <p class="text-muted small mb-0 text-truncate" style="max-width: 200px;" title="{{ i.description }}">
+                            {{ i.description|truncatechars:50 }}
+                        </p>
+                    </td>
+
+                    <td style="min-width: 180px;">
+                        <div class="mb-2">
+                            <span class="info-label">Date & Time</span>
+                            <span class="info-value"><i class="fa fa-calendar me-1 text-primary"></i> {{ i.date }}</span>
+                            <small class="d-block text-muted">{{ i.time }}</small>
+                        </div>
+                        <div>
+                            <span class="info-label">Location</span>
+                            <span class="info-value"><i class="fa fa-map-marker-alt me-1 text-danger"></i> {{ i.venue }}</span>
+                        </div>
+                    </td>
+
+                    <td style="min-width: 180px;">
+                        <div class="d-flex gap-3">
+                            <div class="border-end pe-3">
+                                <span class="info-label text-warning">VIP</span>
+                                <span class="d-block fw-bold">₹{{ i.vip_price }}</span>
+                                <small class="text-muted">{{ i.vip_capacity }} seats</small>
+                            </div>
+                            <div>
+                                <span class="info-label text-info">Standard</span>
+                                <span class="d-block fw-bold">₹{{ i.standard_price }}</span>
+                                <small class="text-muted">{{ i.standard_capacity }} seats</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        {% if i.status == 'pending' %}
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'approve_event' %}?id={{i.id}}" class="btn-action btn-approve" title="Approve">
+                                    <i class="fa fa-check"></i>
+                                </a>
+                                <a href="{% url 'reject_event' %}?id={{i.id}}" class="btn-action btn-reject" title="Reject">
+                                    <i class="fa fa-times"></i>
+                                </a>
+                            </div>
+                            <div class="mt-2 text-center">
+                                <span class="badge-soft badge-soft-warning">Pending Review</span>
+                            </div>
+                        {% elif i.status == 'approved' %}
+                            <span class="badge bg-success w-100 py-2"><i class="fa fa-check-circle me-1"></i> Approved</span>
+                        {% else %}
+                            <span class="badge bg-danger w-100 py-2"><i class="fa fa-times-circle me-1"></i> Rejected</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                
+                <tr id="js-no-data" style="display: none; background: transparent; box-shadow: none;">
+                    <td colspan="5" class="text-center py-5">
+                        <div class="text-muted opacity-50">
+                            <i class="fa fa-filter fa-3x mb-3"></i>
+                            <p>No events found for this status.</p>
+                        </div>
+                    </td>
+                </tr>
+
+                {% if not events %}
+                <tr style="background: transparent; box-shadow: none;">
+                    <td colspan="5" class="text-center py-5">
+                        <div class="text-muted opacity-50">
+                            <i class="fa fa-calendar-times fa-3x mb-3"></i>
+                            <p>No events have been submitted yet.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const rows = document.querySelectorAll('.event-row');
+        const jsNoData = document.getElementById('js-no-data');
+
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const statusToFilter = this.getAttribute('data-filter');
+
+                // 1. Update button styling (Reset all to outline, set clicked to solid)
+                document.getElementById('btn-all').className = 'btn btn-sm btn-outline-secondary filter-btn';
+                document.getElementById('btn-pending').className = 'btn btn-sm btn-outline-warning filter-btn';
+                document.getElementById('btn-approved').className = 'btn btn-sm btn-outline-success filter-btn';
+                document.getElementById('btn-rejected').className = 'btn btn-sm btn-outline-danger filter-btn';
+
+                if (statusToFilter === 'all') this.className = 'btn btn-sm btn-secondary filter-btn';
+                if (statusToFilter === 'pending') this.className = 'btn btn-sm btn-warning filter-btn';
+                if (statusToFilter === 'approved') this.className = 'btn btn-sm btn-success filter-btn';
+                if (statusToFilter === 'rejected') this.className = 'btn btn-sm btn-danger filter-btn';
+
+                // 2. Filter the table rows
+                let visibleCount = 0;
+                rows.forEach(row => {
+                    const rowStatus = row.getAttribute('data-status');
+                    
+                    if (statusToFilter === 'all' || rowStatus === statusToFilter) {
+                        row.style.display = ''; // Show row
+                        visibleCount++;
+                    } else {
+                        row.style.display = 'none'; // Hide row
+                    }
+                });
+
+                // 3. Show "No Data" message if filter results in 0 rows
+                if (jsNoData) {
+                    jsNoData.style.display = (visibleCount === 0 && rows.length > 0) ? '' : 'none';
+                }
+            });
+        });
+    });
+</script>
+
+{% endblock content %}

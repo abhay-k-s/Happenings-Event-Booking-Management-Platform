@@ -1,0 +1,231 @@
+{% extends "user/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* --- BEYOND ULTRA PRO: DIGITAL PASS --- */
+    .ticket-page-container {
+        min-height: 80vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at center, rgba(99, 102, 241, 0.1), transparent);
+        padding: 40px 20px;
+    }
+
+    .ticket-wrapper {
+        perspective: 1000px;
+        filter: drop-shadow(0 30px 60px rgba(0,0,0,0.6));
+    }
+
+    .ticket {
+        width: 400px;
+        background: rgba(15, 15, 15, 0.85);
+        backdrop-filter: blur(25px) saturate(180%);
+        color: #fff;
+        border-radius: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        position: relative;
+        overflow: hidden;
+        /* The PDF engine ignores this next line, which prevents the crash */
+        -webkit-animation: ticketSlideUp 0.8s cubic-bezier(0.2, 1, 0.3, 1);
+        animation: ticketSlideUp 0.8s cubic-bezier(0.2, 1, 0.3, 1);
+    }
+
+    /* Perforated Cinematic Effect */
+    .ticket:before,
+    .ticket:after {
+        content: '';
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        background: #050505;
+        border-radius: 50%;
+        top: 65%;
+        z-index: 5;
+    }
+    .ticket:before { left: -20px; border-right: 1px solid rgba(255, 255, 255, 0.1); }
+    .ticket:after { right: -20px; border-left: 1px solid rgba(255, 255, 255, 0.1); }
+
+    .ticket-header {
+        padding: 40px;
+        text-align: center;
+        background: linear-gradient(to bottom, rgba(99, 102, 241, 0.1), transparent);
+        border-bottom: 2px dashed rgba(255,255,255,0.05);
+    }
+
+    .ticket-header .brand-logo {
+        font-family: 'Rajdhani';
+        font-weight: 800;
+        letter-spacing: 4px;
+        color: var(--primary);
+        font-size: 0.8rem;
+        margin-bottom: 15px;
+        display: block;
+    }
+
+    .ticket-header h2 {
+        font-family: 'Rajdhani';
+        font-weight: 700;
+        font-size: 2.2rem;
+        letter-spacing: -1px;
+        line-height: 1;
+        margin: 0;
+    }
+
+    .ticket-body {
+        padding: 40px;
+        position: relative;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+    }
+
+    .label {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #64748b;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .value {
+        font-family: 'Rajdhani';
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .ticket-footer {
+        padding: 30px 40px 40px;
+        text-align: center;
+        background: rgba(255,255,255,0.02);
+    }
+
+    .qr-placeholder {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 20px;
+        background: #fff;
+        padding: 10px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .status-badge-pro {
+        display: inline-block;
+        padding: 8px 20px;
+        border-radius: 100px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .print-btn-wrap {
+        margin-top: 40px;
+        text-align: center;
+    }
+
+    .btn-glass-action {
+        background: #fff;
+        color: #000;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 100px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        transition: 0.3s;
+        cursor: pointer;
+    }
+
+    .btn-glass-action:hover {
+        background: var(--primary);
+        color: #fff;
+        transform: scale(1.05);
+    }
+
+    /* PRINT STYLES */
+    @media print {
+        body * { visibility: hidden; background: #000 !important; }
+        .ticket-wrapper, .ticket-wrapper * { visibility: visible; }
+        .ticket-wrapper {
+            position: absolute; left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .ticket {
+            background: #111 !important;
+            border: 2px solid #333 !important;
+            box-shadow: none !important;
+        }
+        .print-btn-wrap { display: none; }
+    }
+</style>
+
+<div class="ticket-page-container">
+    <div class="ticket-wrapper">
+        <div class="ticket">
+            <div class="ticket-header">
+                <span class="brand-logo">HAPPENINGS • PREMIUM ACCESS</span>
+                <h2>{{ booking.event.title|upper }}</h2>
+                <div class="text-muted small mt-2 fw-bold" style="letter-spacing: 1px;">
+                    <i class="fa fa-map-marker-alt me-1 text-primary"></i> {{ booking.event.venue }}
+                </div>
+            </div>
+
+            <div class="ticket-body">
+                <div class="info-grid">
+                    <div>
+                        <div class="label">Attendee</div>
+                        <div class="value">{{ booking.name }}</div>
+                    </div>
+                    <div>
+                        <div class="label">Access Tier</div>
+                        <div class="value text-primary">{{ booking.seat_type }}</div>
+                    </div>
+                    <div>
+                        <div class="label">Group Size</div>
+                        <div class="value">{{ booking.No_of_persons }} Guests</div>
+                    </div>
+                    <div>
+                        <div class="label">Investment</div>
+                        <div class="value">₹ {{ booking.Total_price }}</div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="label">Pass Reference</div>
+                    <div class="value" style="letter-spacing: 3px;">{{ booking.ticket_id|default:"HP-REF-PENDING" }}</div>
+                </div>
+            </div>
+
+            <div class="ticket-footer">
+                <div class="qr-placeholder">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={{ booking.ticket_id }}" width="100%">
+                </div>
+                <div class="status-badge-pro">
+                    <i class="fa fa-circle-check me-2"></i> {{ booking.Status|upper }}
+                </div>
+                <p class="text-muted x-small mt-3 mb-0 fw-bold" style="font-size: 0.6rem; letter-spacing: 1px;">
+                    VALID ON {{ booking.event.date|date:"D, d M Y"|upper }} @ {{ booking.event.time }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="print-btn-wrap">
+        <a href="{% url 'download_ticket' booking.id %}" class="btn-glass-action ms-3 text-decoration-none d-inline-block">
+            <i class="fa-solid fa-file-pdf me-2"></i> Save as PDF
+        </a>
+    </div>
+</div>
+{% endblock %}

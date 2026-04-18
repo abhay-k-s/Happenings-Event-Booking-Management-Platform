@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Ultra Pro Login Suite */
+    .auth-page-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.12), transparent);
+        padding: 40px 20px;
+    }
+
+    .glass-login-card {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(25px);
+        border: 1px solid var(--glass-border);
+        border-radius: 40px;
+        padding: 50px;
+        width: 100%;
+        max-width: 480px;
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .login-header h3 {
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 800;
+        font-size: 2.8rem;
+        letter-spacing: -1px;
+        color: #fff;
+        margin-bottom: 5px;
+    }
+
+    .login-header p {
+        color: var(--primary);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 0.75rem;
+    }
+
+    .form-label-meta {
+        color: #64748b;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 800;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .input-glass {
+        background: rgba(255, 255, 255, 0.03) !important;
+        border: 1px solid var(--glass-border) !important;
+        border-radius: 15px !important;
+        color: white !important;
+        padding: 16px 20px !important;
+        transition: 0.3s !important;
+    }
+
+    .input-glass:focus {
+        border-color: var(--primary) !important;
+        background: rgba(255, 255, 255, 0.07) !important;
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.2) !important;
+        outline: none;
+    }
+
+    .btn-login-pro {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        border: none;
+        color: white;
+        padding: 16px;
+        border-radius: 15px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        width: 100%;
+        margin-top: 20px;
+        box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        transition: 0.4s;
+    }
+
+    .btn-login-pro:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(99, 102, 241, 0.5);
+    }
+
+    .register-footer {
+        text-align: center;
+        margin-top: 35px;
+        padding-top: 25px;
+        border-top: 1px solid var(--glass-border);
+    }
+
+    .register-footer p {
+        color: #64748b;
+        font-size: 0.85rem;
+        margin-bottom: 15px;
+    }
+
+    .reg-link {
+        color: #fff;
+        font-weight: 700;
+        text-decoration: none;
+        transition: 0.3s;
+        display: inline-block;
+        margin: 0 5px;
+    }
+
+    .reg-link:hover {
+        color: var(--primary);
+    }
+
+    .reg-divider {
+        color: var(--glass-border);
+    }
+</style>
+
+<div class="auth-page-wrapper">
+    <div class="glass-login-card">
+        
+        <div class="login-header">
+            <h3>SECURE ACCESS</h3>
+            <p>Welcome back to Happenings.</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group mb-4">
+                <label class="form-label-meta"><i class="fa-solid fa-user-shield me-2"></i>Username</label>
+                <input
+                    type="text"
+                    name="username"
+                    class="form-control input-glass"
+                    placeholder="Your Username"
+                    required="required"
+                >
+            </div>
+
+            <div class="form-group mb-4">
+                <label class="form-label-meta"><i class="fa-solid fa-key me-2"></i>Password</label>
+                <input
+                    type="password"
+                    name="password"
+                    class="form-control input-glass"
+                    placeholder="••••••••"
+                    required="required"
+                >
+            </div>
+
+            <button type="submit" class="btn btn-login-pro">
+                Unlock Experience <i class="fa-solid fa-door-open ms-2"></i>
+            </button>
+        </form>
+
+        <div class="register-footer">
+            <p>Don't have an account yet?</p>
+            <div class="d-flex justify-content-center align-items-center">
+                <a href="{% url 'signup' %}" class="reg-link">User</a>
+                <span class="reg-divider mx-2">|</span>
+                <a href="{% url 'organizer_signup' %}" class="reg-link">Organizer</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock content %}

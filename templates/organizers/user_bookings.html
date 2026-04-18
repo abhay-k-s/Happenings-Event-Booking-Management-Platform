@@ -1,0 +1,237 @@
+{% extends 'organizers/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* --- ELITE PORTAL: TICKET MANAGEMENT THEME --- */
+    
+    /* Professional Select UI Fix: Removes white boxes & adds custom arrow */
+    .filter-wrapper {
+        position: relative;
+        min-width: 280px;
+    }
+
+    .styled-select {
+        appearance: none;
+        -webkit-appearance: none;
+        /* Custom Indigo Arrow for Dark Theme */
+        background: rgba(15, 17, 26, 0.7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236366f1' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E") no-repeat right 15px center !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 14px;
+        color: #fff !important;
+        padding: 12px 40px 12px 18px !important;
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 700;
+        font-size: 0.9rem;
+        backdrop-filter: blur(15px);
+        cursor: pointer;
+        width: 100%;
+        transition: 0.3s;
+    }
+
+    .styled-select:hover {
+        border-color: #6366f1 !important;
+        background-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* Fix for Dropdown List Background */
+    .styled-select option {
+        background-color: #0f111a;
+        color: #fff;
+    }
+
+    /* Glassmorphic Table Styling */
+    .glass-table-card {
+        background: rgba(15, 17, 26, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 30px;
+        backdrop-filter: blur(20px);
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .booking-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        color: #fff;
+    }
+
+    .booking-table thead th {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 20px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #64748b;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .booking-table td {
+        padding: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        vertical-align: middle;
+    }
+
+    .booking-table tr:hover td {
+        background: rgba(99, 102, 241, 0.03);
+    }
+
+    /* Buttons & Badges */
+    .btn-glass-pro {
+        padding: 8px 18px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-family: 'Rajdhani', sans-serif;
+        text-transform: uppercase;
+        transition: 0.3s;
+        display: inline-block;
+        text-decoration: none;
+        font-size: 0.75rem;
+    }
+
+    .btn-broadcast { background: #6366f1; color: #fff; border: none; }
+    .btn-broadcast:hover { box-shadow: 0 0 20px rgba(99, 102, 241, 0.4); transform: translateY(-2px); }
+
+    .btn-checkin { 
+        background: rgba(99, 102, 241, 0.15); 
+        border: 1px solid #6366f1; 
+        color: #fff; 
+    }
+    .btn-checkin:hover { background: #6366f1; }
+
+    .status-tag { 
+        font-size: 0.7rem; 
+        font-weight: 800; 
+        padding: 5px 12px; 
+        border-radius: 6px; 
+        text-transform: uppercase; 
+    }
+    .st-paid { background: #6366f1; color: #fff; }
+    .st-approved { background: #10b981; color: #fff; }
+
+    .user-info h6 { color: #fff; font-weight: 700; margin: 0; }
+    .user-info p { color: #64748b; font-size: 0.8rem; margin: 0; }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            <h1 class="fw-800 text-white mb-1" style="font-family: 'Rajdhani'; letter-spacing: -1px; font-size: 2.5rem;">TICKET SALES</h1>
+            <p class="text-muted mb-0">Active Monitor: <span class="text-white fw-bold">{% if selected_event %}{{ selected_event.title }}{% else %}GLOBAL_OVERVIEW{% endif %}</span></p>
+        </div>
+
+        <div class="d-flex gap-3">
+            <div class="filter-wrapper">
+                <form method="GET" action="" id="filterForm">
+                    <label class="text-muted small d-block mb-2 fw-bold" style="letter-spacing: 2px;">SWITCH EVENT</label>
+                    <select name="event_id" class="styled-select" onchange="document.getElementById('filterForm').submit()">
+                        <option value="all">ALL_ACTIVE_EVENTS</option>
+                        {% for event in my_events %}
+                            <option value="{{ event.id }}" {% if selected_event.id == event.id %}selected{% endif %}>{{ event.title|upper }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+
+            {% if selected_event %}
+            <button type="button" class="btn-glass-pro btn-broadcast mt-4" data-bs-toggle="modal" data-bs-target="#broadcastModal">
+                <i class="fa-solid fa-tower-broadcast me-2"></i> Broadcast Update
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if selected_event %}
+    <div class="modal fade" id="broadcastModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark border-secondary" style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.1);">
+                <form method="POST" action="{% url 'broadcast_event_message' selected_event.id %}">
+                    {% csrf_token %}
+                    <div class="modal-body p-4 text-center">
+                        <i class="fa-solid fa-bullhorn text-accent mb-3" style="font-size: 2rem;"></i>
+                        <h5 class="text-white fw-bold mb-1">Mass Announcement</h5>
+                        <p class="text-muted small mb-4">Messaging all verified guests for: <strong>{{ selected_event.title }}</strong></p>
+                        
+                        <input type="text" name="subject" class="form-control mb-3 bg-dark text-white border-secondary" style="border-radius: 12px; padding: 12px;" placeholder="Subject Line..." required>
+                        <textarea name="message" class="form-control bg-dark text-white border-secondary" style="border-radius: 12px; padding: 12px;" rows="5" placeholder="Your update to attendees..." required></textarea>
+                    </div>
+                    <div class="modal-footer border-0 justify-content-center pb-4">
+                        <button type="submit" class="btn-glass-pro btn-broadcast px-5">Dispatch Broadcast</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="glass-table-card">
+        <div class="table-responsive">
+            <table class="booking-table">
+                <thead>
+                    <tr>
+                        <th class="text-center">#</th>
+                        <th>Attendee Identity</th>
+                        <th>Event Context</th>
+                        <th class="text-center">Qty</th>
+                        <th>Investment</th>
+                        <th>Ticket ID</th>
+                        <th class="text-center">Action / Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in bookings %}
+                    <tr>
+                        <td class="text-center text-muted fw-bold">{{ forloop.counter }}</td>
+                        <td>
+                            <div class="user-info">
+                                <h6>{{ i.name }}</h6>
+                                <p><i class="fa-regular fa-envelope me-1"></i> {{ i.email }}</p>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="user-info">
+                                <h6 class="text-accent">{{ i.event.title }}</h6>
+                                <p><i class="fa-regular fa-calendar me-1"></i> {{ i.event.date }}</p>
+                            </div>
+                        </td>
+                        <td class="text-center fw-bold text-white">{{ i.No_of_persons }}</td>
+                        <td class="fw-bold" style="font-family: 'monospace'; font-size: 1.1rem;">₹{{ i.Total_price }}</td>
+                        <td class="fw-bold" style="font-family: 'monospace'; font-size: 1.1rem;">{{ i.ticket_id }}</td>
+                        <td class="text-center">
+                            {% if i.Status == 'pending' %}
+                                <div class="d-flex gap-2 justify-content-center">
+                                    <a href="{% url 'approve_booking' %}?id={{i.id}}" class="btn-glass-pro" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid #10b981;">Approve</a>
+                                    <a href="{% url 'reject_booking' %}?id={{i.id}}" class="btn-glass-pro" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid #ef4444;">Reject</a>
+                                </div>
+                            {% elif i.Status == 'approved' %}
+                                <span class="status-tag st-approved">Confirmed</span>
+                            {% elif i.Status == 'paid' %}
+                                <div class="d-flex flex-column gap-2 align-items-center">
+                                    <span class="status-tag st-paid">Paid & Ready</span>
+                                    
+                                    <a href="{% url 'mark_attendance' %}?id={{i.id}}" class="btn-glass-pro btn-checkin w-100 text-center">
+                                        <i class="fa-solid fa-user-check me-1"></i> Check-in
+                                    </a>
+                                </div>
+                            {% endif %}
+                            
+                         
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-satellite-dish fa-3x mb-3 opacity-25"></i>
+                            <p>No verified signals detected for this sector.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<br><br>
+{% endblock %}

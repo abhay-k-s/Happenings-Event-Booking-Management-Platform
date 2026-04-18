@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Ultra Pro Glass Registration */
+    .registration-container {
+        min-height: 100vh;
+        padding: 100px 0;
+        background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.1), transparent),
+                    radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.1), transparent);
+    }
+
+    .glass-auth-card {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 40px;
+        padding: 60px;
+        box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    .auth-header h2 {
+        font-family: 'Rajdhani';
+        font-weight: 800;
+        font-size: 3rem;
+        letter-spacing: -1px;
+        color: #fff;
+    }
+
+    .form-label-pro {
+        color: #94a3b8;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .input-pro {
+        background: rgba(255, 255, 255, 0.03) !important;
+        border: 1px solid var(--glass-border) !important;
+        border-radius: 15px !important;
+        color: white !important;
+        padding: 15px 20px !important;
+        transition: 0.3s !important;
+        
+        height: auto !important; 
+        min-height: 56px !important; 
+    }
+    
+    .input-pro:focus {
+        border-color: var(--primary) !important;
+        background: rgba(255, 255, 255, 0.07) !important;
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.2) !important;
+        outline: none;
+    }
+
+    .input-pro::placeholder {
+        color: #475569;
+    }
+
+    .section-divider {
+        font-size: 0.7rem;
+        color: var(--primary);
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        display: flex;
+        align-items: center;
+        margin: 40px 0 25px;
+    }
+
+    .section-divider::after {
+        content: "";
+        height: 1px;
+        flex-grow: 1;
+        background: var(--glass-border);
+        margin-left: 20px;
+    }
+
+    .btn-signup-pro {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        border: none;
+        color: white;
+        padding: 18px;
+        border-radius: 15px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        width: 100%;
+        margin-top: 30px;
+        box-shadow: 0 15px 30px rgba(99, 102, 241, 0.3);
+        transition: 0.4s;
+    }
+
+    .btn-signup-pro:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 40px rgba(99, 102, 241, 0.5);
+    }
+
+    /* --- FIXED: Dropdown Styling --- */
+    select.input-pro {
+        appearance: none;
+        -webkit-appearance: none;
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpath fill='%236366f1' d='M137.4 374.6c12.5 12.5 32.8 12.5 45.3 0l128-128c9.2-9.2 11.9-22.9 6.9-34.9s-16.6-19.8-29.6-19.8L32 192c-12.9 0-24.6 7.8-29.6 19.8s-2.2 25.7 6.9 34.9l128 128z'/%3E%3C/svg%3E") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 20px center !important;
+        background-size: 12px !important;
+        padding-right: 40px !important;
+        color: white !important;
+    }
+
+    /* Dropdown Options */
+    select.input-pro option {
+        background-color: #0f172a; 
+        color: #ffffff;
+        font-weight: 600;
+        padding: 10px;
+    }
+    
+    /* Faded Placeholder Text */
+    select.input-pro option[value=""][disabled] {
+        color: #64748b;
+    }
+</style>
+
+<section class="registration-container">
+    <div class="container">
+        <div class="glass-auth-card">
+            
+            <div class="auth-header">
+                <h2>JOIN THE <span class="text-primary">CIRCLE.</span></h2>
+                <p class="text-muted">Register to book tickets and manage your event journey.</p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="section-divider">Personal Information</div>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label-pro">Full Name</label>
+                        <input type="text" name="name" class="form-control input-pro" placeholder="John Doe" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-pro">Email Address</label>
+                        <input type="email" name="email" class="form-control input-pro" placeholder="john@example.com" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-pro">Phone Number</label>
+                        <input type="tel" name="phone_number" class="form-control input-pro" placeholder="+91 00000 00000" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-pro">Gender</label>
+                        <select name="gender" class="form-control input-pro" required>
+                            <option value="" disabled selected>Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>    
+                        </select>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label-pro">Date of Birth</label>
+                        <input type="date" name="dob" class="form-control input-pro" required>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label-pro">Address</label>
+                        <textarea name="address" class="form-control input-pro" rows="2" placeholder="Street, City, Kerala" required></textarea>
+                    </div>
+                </div>
+
+                <div class="section-divider">Account Security</div>
+                <div class="row g-4">
+                    <div class="col-md-12">
+                        <label class="form-label-pro">Username</label>
+                        <input type="text" name="username" class="form-control input-pro" placeholder="choose_username" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-pro">Password</label>
+                        <input type="password" name="password" class="form-control input-pro" placeholder="••••••••" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-pro">Confirm Password</label>
+                        <input type="password" name="password2" class="form-control input-pro" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-signup-pro">
+                    Create My Account <i class="fa-solid fa-arrow-right ms-2"></i>
+                </button>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted small">Already have an account? <a href="{% url 'login' %}" class="text-primary fw-bold text-decoration-none">Sign In</a></p>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</section>
+
+{% endblock content %}

@@ -1,0 +1,184 @@
+{% extends 'admin/base.html' %} 
+{% load static %}
+
+{% block content %}
+<style>
+    /* --- LIGHT ADMIN THEME MATCHER --- */
+    :root {
+        --admin-red: #ff4b5c; /* Matches your sidebar accent */
+        --admin-dark-card: #5a5a60; /* Matches the gray table card in screenshot */
+        --text-dark: #2d3748;
+    }
+
+    /* Buttons */
+    .btn-admin-red {
+        background-color: var(--admin-red);
+        color: #fff;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 8px; /* Slight rounding to match screenshot */
+        font-weight: 800;
+        font-family: 'Rajdhani', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: 0.3s;
+        box-shadow: 0 4px 12px rgba(255, 75, 92, 0.3);
+    }
+    .btn-admin-red:hover {
+        background-color: #e63e4f;
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(255, 75, 92, 0.4);
+    }
+
+    /* The Dark Gray Table Card */
+    .admin-table-card {
+        background-color: var(--admin-dark-card);
+        border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        margin-top: 20px;
+    }
+
+    .broadcast-table { width: 100%; border-collapse: collapse; }
+    
+    .broadcast-table th { 
+        padding: 20px; 
+        font-size: 0.75rem; 
+        text-transform: uppercase; 
+        letter-spacing: 2px; 
+        color: rgba(255, 255, 255, 0.6); 
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1); 
+        font-weight: 800;
+    }
+    
+    .broadcast-table td { 
+        padding: 20px; 
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05); 
+        vertical-align: top; 
+        color: #fff; /* White text on dark gray card */
+    }
+
+    /* Empty State exactly like screenshot */
+    .empty-state-text {
+        color: #3a3a40; /* Darker text inside the dark gray card */
+        font-weight: 600;
+    }
+    .empty-state-icon {
+        color: #3a3a40;
+        font-size: 3rem;
+        margin-bottom: 10px;
+    }
+
+    /* Light Theme Modal Form */
+    .modal-content-light {
+        background-color: #fff;
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+    }
+    .light-input {
+        background-color: #f8f9fa;
+        border: 1px solid #e2e8f0;
+        color: #333;
+        border-radius: 10px;
+        padding: 12px 15px;
+    }
+    .light-input:focus { 
+        border-color: var(--admin-red); 
+        box-shadow: 0 0 0 3px rgba(255, 75, 92, 0.1); 
+        outline: none;
+    }
+    .light-label {
+        color: #64748b;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        margin-bottom: 8px;
+        display: block;
+        text-transform: uppercase;
+    }
+</style>
+
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h1 class="fw-800 text-dark mb-1" style="font-family: 'Rajdhani'; letter-spacing: -1px; font-size: 2.5rem;">GLOBAL COMMS</h1>
+            <p class="text-secondary mb-0">System-wide broadcast and announcement logs.</p>
+        </div>
+        <button class="btn-admin-red" data-bs-toggle="modal" data-bs-target="#broadcastModal">
+            <i class="fa-solid fa-satellite-dish me-2"></i> NEW BROADCAST
+        </button>
+    </div>
+
+    <div class="admin-table-card">
+        <div class="table-responsive">
+            <table class="broadcast-table">
+                <thead>
+                    <tr>
+                        <th width="15%">DATE / TIME</th>
+                        <th width="20%">SUBJECT TITLE</th>
+                        <th width="50%" class="text-center">MESSAGE PAYLOAD</th>
+                        <th width="15%" class="text-center">COMMAND</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in announcements %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold">{{ log.created_at|date:"M d, Y" }}</div>
+                            <div class="small" style="color: rgba(255,255,255,0.6);">{{ log.created_at|time:"H:i A" }}</div>
+                        </td>
+                        <td class="fw-bold" style="color: #ff9fb0;">{{ log.title }}</td>
+                        <td class="small text-center" style="line-height: 1.6; color: rgba(255,255,255,0.8);">{{ log.message|linebreaksbr }}</td>
+                        <td class="text-center">
+                            <a href="{% url 'delete_announcement' %}?id={{ log.id }}" class="btn btn-sm btn-light text-danger rounded-pill px-3 fw-bold shadow-sm" onclick="return confirm('Permanently delete this broadcast log?');">
+                                <i class="fa-solid fa-trash-can me-1"></i> ERASE
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5">
+                            <i class="fa-solid fa-tower-broadcast empty-state-icon"></i>
+                            <p class="empty-state-text mt-2">No broadcast history found.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="broadcastModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content modal-content-light">
+            <form method="POST" action="">
+                {% csrf_token %}
+                <div class="modal-header border-0 pb-0 justify-content-center mt-4">
+                    <h4 class="fw-800 text-dark" style="font-family: 'Rajdhani';"><i class="fa-solid fa-bullhorn" style="color: var(--admin-red);"></i> SYSTEM BROADCAST</h4>
+                </div>
+                <div class="modal-body p-5 text-start">
+                    
+
+                    <div class="mb-4">
+                        <label class="light-label">SUBJECT LINE *</label>
+                        <input type="text" name="title" class="form-control light-input" placeholder="e.g., Platform Maintenance Update" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="light-label">MESSAGE PAYLOAD *</label>
+                        <textarea name="message" class="form-control light-input" rows="6" placeholder="Write the global announcement here..." required></textarea>
+                    </div>
+
+                </div>
+                <div class="modal-footer border-0 justify-content-center pb-5 pt-0">
+                    <button type="button" class="btn btn-link text-secondary fw-bold text-decoration-none me-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-admin-red px-5">Deploy to All Users</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

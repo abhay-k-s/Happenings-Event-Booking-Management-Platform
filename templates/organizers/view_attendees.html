@@ -1,0 +1,246 @@
+{% extends 'organizers/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* --- BEYOND ULTRA PRO: COMMAND CENTER --- */
+    .command-header {
+        background: linear-gradient(to right, rgba(99, 102, 241, 0.05), transparent);
+        padding: 30px;
+        border-radius: 24px;
+        border-left: 4px solid #6366f1;
+    }
+
+    .glass-card-pro {
+        background: rgba(15, 15, 15, 0.7);
+        backdrop-filter: blur(20px) saturate(160%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 32px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .custom-table thead th {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 20px 25px;
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #64748b;
+        font-size: 0.75rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .custom-table tbody td {
+        padding: 22px 25px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        vertical-align: middle;
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .custom-table tbody tr:hover td {
+        background: rgba(99, 102, 241, 0.04);
+    }
+
+    /* Modern Avatar */
+    .avatar-dynamic {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        color: #fff;
+        box-shadow: 0 8px 16px rgba(99, 102, 241, 0.2);
+    }
+
+    /* Live Badge */
+    .time-badge-pro {
+        background: rgba(16, 185, 129, 0.08);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        padding: 6px 14px;
+        border-radius: 100px;
+        font-family: 'monospace';
+        font-weight: 700;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .time-badge-pro::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        background: #10b981;
+        border-radius: 50%;
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(2.5); opacity: 0; }
+    }
+
+    /* --- PRO FILTER UI --- */
+    .filter-wrapper {
+        position: relative;
+    }
+
+    .styled-select {
+        appearance: none;
+        -webkit-appearance: none;
+        background: rgba(255, 255, 255, 0.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E") no-repeat right 20px center !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 16px;
+        color: #fff !important;
+        padding: 14px 45px 14px 20px !important;
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 700;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        min-width: 250px;
+        cursor: pointer;
+        transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(15px);
+    }
+
+    .styled-select:hover {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        border-color: #6366f1 !important;
+    }
+
+    /* Styling dropdown options */
+    .styled-select option {
+        background-color: #0f111a;
+        color: white;
+        padding: 15px;
+    }
+
+    .text-detail {
+        color: #94a3b8;
+        font-size: 0.8rem;
+        margin-top: 4px;
+    }
+    
+    .btn-pdf-export {
+        height: 50px; 
+        border-radius: 16px; 
+        border: 1px solid rgba(255,255,255,0.1); 
+        backdrop-filter: blur(10px); 
+        padding: 0 25px; 
+        transition: 0.3s;
+    }
+    .btn-pdf-export:hover {
+        background-color: rgba(239, 68, 68, 0.1); 
+        border-color: #ef4444;
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        
+        <div class="command-header mb-0">
+            <h1 class="fw-800 text-white mb-1" style="font-family: 'Rajdhani'; letter-spacing: -1px;">ATTENDEE LIVE FEED</h1>
+            <p class="text-detail mb-0">System active: monitoring real-time venue entries.</p>
+        </div>
+
+        <div class="d-flex align-items-end gap-3">
+            
+            <div class="filter-wrapper text-end">
+                <form method="GET" action="" id="filterForm">
+                    <span class="text-detail d-block mb-2 fw-bold text-uppercase text-start" style="letter-spacing: 2px; font-size: 0.65rem; color: #6366f1;">
+                        <i class="fa-solid fa-filter-list me-1"></i> Deployment Filter
+                    </span>
+                    <select name="event_id" class="styled-select" onchange="document.getElementById('filterForm').submit()">
+                        <option value="all">GLOBAL_LIST_ALL</option>
+                        {% for event in my_events %}
+                            <option value="{{ event.id }}" {% if selected_event == event.id %}selected{% endif %}>
+                                {{ event.title|upper }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+
+            <a href="{% url 'export_attendees_pdf' %}?event_id={{ selected_event|default:'all' }}" 
+               class="btn btn-outline-light d-flex align-items-center justify-content-center btn-pdf-export text-decoration-none">
+                <i class="fa-solid fa-file-pdf text-danger me-2 fs-5"></i> 
+                <span class="fw-bold text-uppercase" style="font-size: 0.8rem; letter-spacing: 1px;">Export Log</span>
+            </a>
+
+        </div>
+    </div>
+
+    <div class="glass-card-pro">
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th class="text-center">Pos</th>
+                        <th>Attendee Identity</th>
+                        <th>Deployment / Event</th>
+                        <th>Contact Matrix</th>
+                        <th class="text-center">Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in attendees %}
+                    <tr>
+                        <td class="text-center text-muted fw-bold">{{ forloop.counter }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-dynamic me-3">
+                                    {{ record.booking.name|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-white">{{ record.booking.name }}</div>
+                                    <div class="text-detail small">
+                                        Verified Attendee • <span class="text-primary">{{ record.booking.seat_type }}</span> ({{ record.booking.No_of_persons }} Pax)
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-white" style="font-size: 1rem;">{{ record.booking.event.title }}</div>
+                            <div class="text-detail small"><i class="fa-solid fa-location-dot me-1"></i> {{ record.booking.event.venue }}</div>
+                        </td>
+                        <td>
+                            <div class="text-white small mb-1"><i class="fa-regular fa-envelope me-2 opacity-50"></i>{{ record.booking.email }}</div>
+                            <div class="text-white small"><i class="fa-solid fa-phone me-2 opacity-50"></i>{{ record.booking.phone }}</div>
+                        </td>
+                        <td class="text-center">
+                            <span class="time-badge-pro">
+                                {{ record.joined_time|time:"H:i:s"|default:"Just Now" }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <div class="opacity-25 mb-3">
+                                <i class="fa-solid fa-satellite-dish fa-4x text-white"></i>
+                            </div>
+                            <h5 class="text-white fw-bold">No Active Signals</h5>
+                            <p class="text-muted">Waiting for guests to check-in at the venue.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<br><br>
+{% endblock %}

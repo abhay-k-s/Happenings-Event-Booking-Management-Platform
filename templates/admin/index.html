@@ -1,0 +1,358 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* --- CARD STYLES --- */
+    .card-box {
+        background: #fff;
+        border-radius: 20px;
+        padding: 30px;
+        border: none;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+        height: 100%;
+        position: relative;
+    }
+
+    /* Gradient Cards */
+    .grad-card {
+        border-radius: 20px;
+        padding: 25px;
+        color: white;
+        height: 150px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+    }
+    .grad-card:hover { transform: translateY(-5px); }
+
+    .bg-pink   { background: linear-gradient(135deg, #FF6B6B 0%, #FF3366 100%); }
+    .bg-purple { background: linear-gradient(135deg, #A18CD1 0%, #FBC2EB 100%); }
+    .bg-blue   { background: linear-gradient(135deg, #4FACFE 0%, #00F2FE 100%); }
+    .bg-orange { background: linear-gradient(135deg, #FAD961 0%, #F76B1C 100%); }
+
+    .grad-card h5 { font-size: 0.9rem; opacity: 0.9; margin-bottom: 5px; }
+    .grad-card h2 { font-size: 2rem; font-weight: 700; margin-bottom: 0; }
+    .mini-chart-container { position: absolute; bottom: -10px; right: 0; width: 120px; opacity: 0.5; }
+
+    /* Custom Table */
+    .custom-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+    .custom-table th { color: #999; font-weight: 600; font-size: 0.8rem; padding: 15px; border: none; }
+    .custom-table tr { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.02); transition: 0.2s; }
+    .custom-table tr:hover { transform: scale(1.01); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+    .custom-table td { padding: 15px; border: none; font-size: 0.9rem; color: #555; vertical-align: middle; }
+    .custom-table td:first-child { border-radius: 10px 0 0 10px; }
+    .custom-table td:last-child { border-radius: 0 10px 10px 0; }
+    
+    .status-badge { padding: 5px 15px; border-radius: 30px; font-size: 0.75rem; font-weight: 600; color: white; }
+    .st-confirmed { background: #FF3366; box-shadow: 0 4px 10px rgba(255, 51, 102, 0.3); }
+    .st-pending { background: #F76B1C; box-shadow: 0 4px 10px rgba(247, 107, 28, 0.3); }
+    .st-other { background: #4FACFE; }
+
+    .btn-wave {
+        background: linear-gradient(135deg, #FF6B6B 0%, #FF3366 100%);
+        color: white; border: none; padding: 8px 25px; border-radius: 50px;
+        box-shadow: 0 5px 15px rgba(255, 51, 102, 0.4); font-size: 0.85rem;
+    }
+</style>
+
+<div class="row g-4">
+    
+    <div class="col-lg-8">
+        <div class="card-box">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <div>
+                    <h5 class="text-muted small fw-bold text-uppercase">Total Earnings</h5>
+                    <h1 class="fw-bold text-dark display-5 mb-0">₹{{ total_earnings }}</h1>
+                    <p class="text-muted small mt-1">
+                        {% if earnings_growth >= 0 %}
+                            <span class="text-success fw-bold"><i class="fa fa-arrow-up"></i> {{ earnings_growth }}%</span>
+                        {% else %}
+                            <span class="text-danger fw-bold"><i class="fa fa-arrow-down"></i> {{ earnings_growth }}%</span>
+                        {% endif %}
+                        vs last month
+                    </p>
+                </div>
+                <div>
+                    <button class="btn-wave">Monthly Report</button>
+                </div>
+            </div>
+
+            <div style="height: 280px; width: 100%;">
+                <canvas id="mainChart"></canvas>
+            </div>
+            
+            <div class="row mt-4 pt-3 border-top text-center">
+                <div class="col-3 border-end">
+                    <h5 class="fw-bold mb-0">{{ bookings_count }}</h5><small class="text-muted">Bookings</small>
+                </div>
+                <div class="col-3 border-end">
+                    <h5 class="fw-bold mb-0">{{ users_count }}</h5><small class="text-muted">Users</small>
+                </div>
+                <div class="col-3 border-end">
+                    <h5 class="fw-bold mb-0">{{ organizers_count }}</h5><small class="text-muted">Organizers</small>
+                </div>
+                <div class="col-3">
+                    <h5 class="fw-bold mb-0">₹{{ total_earnings }}</h5><small class="text-muted">Revenue</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-box text-center">
+            <h5 class="fw-bold text-start mb-4">Traffic Source</h5>
+            <div style="height: 220px; position: relative;">
+                <canvas id="trafficChart"></canvas>
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                    <h3 class="fw-bold mb-0">100%</h3>
+                    <small class="text-muted">Data</small>
+                </div>
+            </div>
+            <div class="mt-4 text-start">
+                <div class="d-flex justify-content-between mb-2">
+                    <span><i class="fa fa-circle text-primary small me-2"></i>Users</span>
+                    <span class="fw-bold">{{ users_count }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span><i class="fa fa-circle text-warning small me-2"></i>Organizers</span>
+                    <span class="fw-bold">{{ organizers_count }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span><i class="fa fa-circle text-danger small me-2"></i>Bookings</span>
+                    <span class="fw-bold">{{ bookings_count }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-md-3">
+        <div class="grad-card bg-pink">
+            <h5>Total Revenue</h5>
+            <h2>₹{{ total_earnings }}</h2>
+            <small>Lifetime</small>
+            <div class="mini-chart-container"><canvas id="chart1"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="grad-card bg-purple">
+            <h5>Bookings</h5>
+            <h2>{{ bookings_count }}</h2>
+            <small>{% if bookings_growth >= 0 %}+{{ bookings_growth }}%{% else %}{{ bookings_growth }}%{% endif %}</small>
+            <div class="mini-chart-container"><canvas id="chart2"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="grad-card bg-blue">
+            <h5>Users</h5>
+            <h2>{{ users_count }}</h2>
+            <small>Active Accounts</small>
+            <div class="mini-chart-container"><canvas id="chart3"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="grad-card bg-orange">
+            <h5>Organizers</h5>
+            <h2>{{ organizers_count }}</h2>
+            <small>Partners</small>
+            <div class="mini-chart-container"><canvas id="chart4"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    
+    <div class="col-lg-4">
+        <div class="card-box">
+            <h5 class="fw-bold mb-4">Recent Activities</h5>
+            
+            <div class="activity-feed">
+                {% for complaint in recent_complaints %}
+                <div class="d-flex align-items-start mb-4">
+                    <div class="me-3">
+                        {% if forloop.counter|divisibleby:2 %}
+                            <div class="bg-light rounded-circle text-primary d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
+                                <i class="fa fa-envelope"></i>
+                            </div>
+                        {% else %}
+                            <div class="bg-light rounded-circle text-danger d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
+                                <i class="fa fa-bell"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.95rem;">
+                            {{ complaint.subject|default:"New Complaint" }}
+                        </h6>
+                        <small class="text-muted d-block">
+                            User: {{ complaint.user.user.username }}
+                        </small>
+                        <small class="text-muted" style="font-size: 0.75rem;">
+                            <i class="fa fa-clock me-1"></i> {{ complaint.created_at|timesince }} ago
+                        </small>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-5">
+                    <i class="fa fa-check-circle text-muted fa-3x mb-3 opacity-25"></i>
+                    <p class="text-muted">No recent complaints found.</p>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if recent_complaints %}
+            <div class="text-center mt-3">
+                <a href="{% url 'view_complaint' %}" class="btn btn-sm btn-light text-primary fw-bold w-100">View All</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card-box bg-transparent shadow-none p-0">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold">Recent Bookings</h5>
+                <a href="{% url 'view_user_bookings' %}" class="btn btn-sm btn-wave text-white"><i class="fa fa-list"></i> View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>CUSTOMER</th>
+                            <th>EVENT</th>
+                            <th>PRICE</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in recent_bookings %}
+                        <tr>
+                            <td>
+                                <span class="fw-bold text-secondary">#{{ booking.id }}</span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-light rounded-circle text-center me-2 fw-bold text-danger" style="width:30px; line-height:30px;">
+                                        {{ booking.name|slice:":1"|upper }}
+                                    </div>
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-bold text-dark">{{ booking.name }}</span>
+                                        <span class="small text-muted" style="font-size: 0.75rem;">{{ booking.phone }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ booking.event.title }}</td>
+                            <td class="fw-bold">₹{{ booking.Total_price }}</td>
+                            <td>
+                                {% if booking.Status|lower == 'confirmed' %}
+                                    <span class="status-badge st-confirmed">Confirmed</span>
+                                {% elif booking.Status|lower == 'pending' %}
+                                    <span class="status-badge st-pending">Pending</span>
+                                {% else %}
+                                    <span class="status-badge st-other">{{ booking.Status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="fa fa-folder-open text-muted fa-2x mb-2 opacity-25"></i>
+                                <p class="text-muted mb-0">No bookings found in database.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // --- CHART 1: MAIN REVENUE CHART ---
+        const ctx = document.getElementById('mainChart');
+        if (ctx) {
+            const grad1 = ctx.getContext('2d').createLinearGradient(0, 0, 0, 400);
+            grad1.addColorStop(0, 'rgba(255, 51, 102, 0.5)');
+            grad1.addColorStop(1, 'rgba(255, 51, 102, 0.0)');
+            
+            const grad2 = ctx.getContext('2d').createLinearGradient(0, 0, 0, 400);
+            grad2.addColorStop(0, 'rgba(121, 40, 202, 0.5)');
+            grad2.addColorStop(1, 'rgba(121, 40, 202, 0.0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: {{ chart_labels|safe }},
+                    datasets: [
+                        {
+                            label: 'Revenue',
+                            data: {{ chart_data|safe }},
+                            borderColor: '#FF3366',
+                            backgroundColor: grad1,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Target',
+                            data: {{ chart_data|safe }}.map(x => x * 0.8),
+                            borderColor: '#7928CA',
+                            backgroundColor: grad2,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    scales: { x: { display: false }, y: { display: false } },
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // --- CHART 2: TRAFFIC ---
+        const ctxTraffic = document.getElementById('trafficChart');
+        if (ctxTraffic) {
+            new Chart(ctxTraffic, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Users', 'Organizers', 'Bookings'],
+                    datasets: [{
+                        data: {{ traffic_data|safe }},
+                        backgroundColor: ['#4FACFE', '#F76B1C', '#FF3366'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { 
+                    cutout: '75%', 
+                    plugins: { legend: { display: false } },
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // --- MINI CHARTS ---
+        function makeMini(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                new Chart(el, {
+                    type: 'bar',
+                    data: {
+                        labels: [1,2,3,4,5],
+                        datasets: [{ data: [5,10,8,12,6], backgroundColor: 'rgba(255,255,255,0.5)', borderRadius: 10 }]
+                    },
+                    options: { plugins: { legend: false }, scales: { x: { display: false }, y: { display: false } }, responsive: true, maintainAspectRatio: false }
+                });
+            }
+        }
+        makeMini('chart1'); makeMini('chart2'); makeMini('chart3'); makeMini('chart4');
+    });
+</script>
+{% endblock content %}

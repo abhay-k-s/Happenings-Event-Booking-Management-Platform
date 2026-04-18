@@ -1,0 +1,85 @@
+/* Page Centering */
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+/* Card */
+.login-card {
+    background: #fff;
+    width: 100%;
+    max-width: 560px;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+
+    margin-top: 100px; /* ✅ added */
+    margin-bottom: 100px; /* ✅ added */
+}
+
+/* Titles */
+.login-title {
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.login-subtitle {
+    text-align: center;
+    color: #6c757d;
+    margin-bottom: 25px;
+}
+
+/* Form */
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-control {
+    height: 45px;
+    border-radius: 8px;
+}
+
+/* Button */
+.login-btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+/* Register text */
+.register-text {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.register-text a {
+    text-decoration: none;
+    font-weight: 600;
+    color: #4e54c8;
+}
+
+.register-text a:hover {
+    text-decoration: underline;
+}
+
+
+.payment-card {
+    max-width: 420px;
+    border-radius: 12px;
+}
+
+.payment-card input {
+    height: 45px;
+    font-size: 15px;
+}
+
+.btn-primary {
+    border-radius: 8px;
+    font-weight: 600;
+}

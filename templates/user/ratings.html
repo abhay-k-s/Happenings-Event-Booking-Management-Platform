@@ -1,0 +1,208 @@
+{% extends "user/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* --- BEYOND ULTRA PRO: FEEDBACK TERMINAL --- */
+    .feedback-wrapper {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at center, rgba(255, 193, 7, 0.05), transparent);
+        padding: 40px 20px;
+    }
+
+    .glass-feedback-card {
+        background: rgba(10, 10, 10, 0.8);
+        backdrop-filter: blur(25px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 40px;
+        padding: 50px;
+        width: 100%;
+        max-width: 550px;
+        box-shadow: 0 40px 100px rgba(0,0,0,0.7);
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Cinematic Header */
+    .feedback-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .feedback-header h2 {
+        font-family: 'Rajdhani';
+        font-weight: 800;
+        font-size: 2.8rem;
+        letter-spacing: -1px;
+        color: #fff;
+        line-height: 1;
+    }
+
+    .sub-tag {
+        color: #ffc107;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 4px;
+        font-weight: 800;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    /* --- ADVANCED STAR RATING --- */
+    .rating-container {
+        background: rgba(255, 255, 255, 0.02);
+        padding: 30px;
+        border-radius: 25px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .rating {
+        direction: rtl;
+        display: inline-flex;
+    }
+
+    .rating input { display: none; }
+
+    .rating label {
+        color: rgba(255, 255, 255, 0.1);
+        cursor: pointer;
+        font-size: 3.5rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        margin: 0 5px;
+        text-shadow: 0 0 20px transparent;
+    }
+
+    /* Hover & Checked Effects */
+    .rating label:hover,
+    .rating label:hover ~ label,
+    .rating input:checked ~ label {
+        color: #ffc107;
+        text-shadow: 0 0 30px rgba(255, 193, 7, 0.4);
+        transform: scale(1.1) rotate(-5deg);
+    }
+
+    /* --- PREMIUM TEXTAREA --- */
+    .label-pro {
+        color: #64748b;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 800;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    .input-ultra {
+        background: rgba(255, 255, 255, 0.03) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 20px !important;
+        color: white !important;
+        padding: 20px !important;
+        width: 100%;
+        transition: 0.4s;
+        font-size: 0.95rem;
+        resize: none;
+    }
+
+    .input-ultra:focus {
+        border-color: #ffc107 !important;
+        background: rgba(255, 255, 255, 0.05) !important;
+        box-shadow: 0 0 30px rgba(255, 193, 7, 0.1) !important;
+        outline: none;
+    }
+
+    /* --- GLOW SUBMIT BUTTON --- */
+    .btn-feedback-submit {
+        background: #fff;
+        color: #000;
+        border: none;
+        padding: 18px;
+        border-radius: 100px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        width: 100%;
+        margin-top: 20px;
+        transition: 0.5s;
+        cursor: pointer;
+        font-size: 0.85rem;
+    }
+
+    .btn-feedback-submit:hover {
+        background: #ffc107;
+        color: #000;
+        box-shadow: 0 15px 40px rgba(255, 193, 7, 0.3);
+        transform: translateY(-5px);
+    }
+
+    .footer-note {
+        text-align: center;
+        margin-top: 25px;
+        color: #475569;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+</style>
+
+<div class="feedback-wrapper">
+    <div class="glass-feedback-card">
+        
+        <div class="feedback-header">
+            <span class="sub-tag">Event Experience</span>
+            <h2>RATE THE <span style="color: #ffc107;">VIBE.</span></h2>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="rating-container">
+                <span class="label-pro mb-3 d-block">Select Your Intensity</span>
+                <div class="rating">
+                    <input type="radio" name="rating" id="star5" value="5" required>
+                    <label for="star5" title="Epic">★</label>
+
+                    <input type="radio" name="rating" id="star4" value="4">
+                    <label for="star4" title="Great">★</label>
+
+                    <input type="radio" name="rating" id="star3" value="3">
+                    <label for="star3" title="Good">★</label>
+
+                    <input type="radio" name="rating" id="star2" value="2">
+                    <label for="star2" title="Average">★</label>
+
+                    <input type="radio" name="rating" id="star1" value="1">
+                    <label for="star1" title="Poor">★</label>
+                </div>
+            </div>
+
+            <div class="form-group mb-4">
+                <label class="label-pro">Detailed Review</label>
+                <textarea 
+                    name="comment" 
+                    rows="4" 
+                    class="input-ultra" 
+                    placeholder="Tell the community about your experience..." 
+                    required
+                ></textarea>
+            </div>
+
+            <button type="submit" class="btn-feedback-submit">
+                Publish Review <i class="fa-solid fa-arrow-right-long ms-2"></i>
+            </button>
+
+            <div class="footer-note">
+                <i class="fa-solid fa-bolt-lightning me-1 text-warning"></i> Your feedback helps us curate better events
+            </div>
+        </form>
+    </div>
+</div>
+
+<br><br>
+
+{% endblock content %}

@@ -1,0 +1,222 @@
+{% extends "organizers/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Glassmorphic Form Container */
+    .glass-form-card {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        border-radius: 32px;
+        padding: 40px;
+        backdrop-filter: blur(15px);
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .form-section-title {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--accent);
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+    }
+
+    .form-section-title::after {
+        content: "";
+        height: 1px;
+        flex-grow: 1;
+        background: var(--glass-border);
+        margin-left: 15px;
+    }
+
+    /* Custom Input Styling */
+    .form-group label {
+        color: var(--text-dim);
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .glass-input {
+        background: rgba(255, 255, 255, 0.03) !important;
+        border: 1px solid var(--glass-border) !important;
+        border-radius: 12px !important;
+        color: white !important;
+        padding: 12px 16px !important;
+        transition: 0.3s !important;
+    }
+
+    .glass-input:focus {
+        border-color: var(--accent) !important;
+        background: rgba(255, 255, 255, 0.07) !important;
+        box-shadow: 0 0 15px var(--accent-glow) !important;
+        outline: none;
+    }
+
+    .glass-input::placeholder {
+        color: #475569;
+    }
+
+    /* File Input Hack */
+    input[type="file"]::file-selector-button {
+        background: var(--accent);
+        color: white;
+        border: none;
+        padding: 5px 15px;
+        border-radius: 8px;
+        margin-right: 15px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .submit-btn {
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        padding: 15px 40px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: 0.3s;
+        box-shadow: 0 10px 20px var(--accent-glow);
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px var(--accent-glow);
+        background: #4f46e5;
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="text-center mb-5">
+        <h1 class="fw-800 text-white mb-2">Create New Event</h1>
+        <p class="text-dim">Fill in the details below to launch your next happening.</p>
+    </div>
+
+    <div class="glass-form-card">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-section-title">General Information</div>
+            <div class="row g-4 mb-5">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label>Event Title</label>
+                        <input type="text" name="title" class="form-control glass-input" placeholder="e.g. Neon Summer Festival" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Venue / Location</label>
+                        <input type="text" name="venue" class="form-control glass-input" placeholder="Enter venue name" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Genre</label>
+                        <input type="text" name="genre" class="form-control glass-input" placeholder="e.g. Music, Tech, Art" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" name="date" class="form-control glass-input" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Time</label>
+                        <input type="time" name="time" class="form-control glass-input" required>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea name="description" class="form-control glass-input" rows="4" placeholder="Tell people what to expect..." required></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section-title">Ticketing & Capacity</div>
+            <div class="row g-4 mb-5">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>VIP Price (₹)</label>
+                        <input type="number" name="vip_price" class="form-control glass-input" placeholder="0" required>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>VIP Slots</label>
+                        <input type="number" name="vip_capacity" class="form-control glass-input" placeholder="Qty" required>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>Standard Price (₹)</label>
+                        <input type="number" name="standard_price" class="form-control glass-input" placeholder="0" required>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>Standard Slots</label>
+                        <input type="number" name="capacity" class="form-control glass-input" placeholder="Qty" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section-title">Visual Identity</div>
+            <div class="row g-4 mb-5">
+                <div class="col-12">
+                    <div class="form-group">
+                        <label>Event Poster / Banner</label>
+                        <input type="file" name="image" class="form-control glass-input" accept="image/*" required>
+                        <small class="text-dim mt-2 d-block">Recommended size: 1200x800px (High Resolution)</small>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card p-4 mt-4">
+                <h5 class="text-primary fw-bold mb-4" style="letter-spacing: 2px;">
+                    <i class="fa-solid fa-bolt me-2"></i> EARLY BIRD SETTINGS (OPTIONAL)
+                </h5>
+            
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="pro-label">Early Bird End Date</label>
+                    <input type="date" name="early_bird_date" class="form-control glass-input" 
+                        value="{{ event.early_bird_end_date|date:'Y-m-d' }}">
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="pro-label">Early Bird VIP Price (₹)</label>
+                    <input type="number" name="early_bird_vip" class="form-control glass-input" 
+                        placeholder="Discounted VIP price" value="{{ event.early_bird_vip_price }}">
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="pro-label">Early Bird Standard Price (₹)</label>
+                    <input type="number" name="early_bird_standard" class="form-control glass-input" 
+                        placeholder="Discounted STD price" value="{{ event.early_bird_standard_price }}">
+                </div>
+            </div>
+                <small class="text-white mt-2 d-block">Leave blank if you don't want to offer early bird discounts for this event.</small>
+            </div><br>
+
+            <div class="text-center">
+                <button type="submit" class="submit-btn w-100">
+                    <i class="fa-solid fa-rocket me-2"></i> Launch Event
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<br><br>
+{% endblock content %}

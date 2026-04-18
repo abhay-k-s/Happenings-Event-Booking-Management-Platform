@@ -1,0 +1,134 @@
+{% extends "user/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* === ULTRA CINEMATIC HIGHLIGHTS PAGE === */
+
+    .highlight-container {
+        padding: 80px 0 120px;
+    }
+
+    .highlight-title {
+        font-family: 'Rajdhani';
+        font-size: 3rem;
+        font-weight: 800;
+        letter-spacing: -1px;
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    .highlight-sub {
+        text-align: center;
+        color: #94a3b8;
+        margin-bottom: 60px;
+    }
+
+    /* Media Card */
+    .highlight-card {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(99, 102, 241, 0.3); /* Neon Border */
+        border-radius: 25px;
+        overflow: hidden;
+        transition: 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        backdrop-filter: blur(10px);
+    }
+
+    .highlight-card:hover {
+        transform: translateY(-8px);
+        border-color: #6366f1; /* Primary */
+        box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    }
+
+    .highlight-media-wrapper {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        height: 250px;
+        background: #000; /* Dark background while media loads */
+    }
+
+    /* Force both Images and Videos to be the exact same size */
+    .highlight-media-wrapper video,
+    .highlight-media-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-bottom: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .highlight-body {
+        padding: 20px;
+        text-align: center;
+    }
+
+    .highlight-date {
+        font-size: 0.75rem;
+        color: #64748b;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+
+    /* Empty State */
+    .empty-highlight {
+        text-align: center;
+        padding: 100px 0;
+    }
+
+    .empty-highlight i {
+        font-size: 4rem;
+        opacity: 0.1;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="container highlight-container">
+
+    <h1 class="highlight-title text-white">
+        {{ event.title }} <span style="color: #6366f1;">HIGHLIGHTS</span>
+    </h1>
+
+    <p class="highlight-sub">
+        Relive the unforgettable moments.
+    </p>
+
+    <div class="row g-4">
+        {% for h in highlights %}
+        <div class="col-lg-4 col-md-6">
+            <div class="highlight-card h-100">
+
+                <div class="highlight-media-wrapper">
+                    {% if h.media_type == 'video' %}
+                        <video controls>
+                            <source src="{{ h.media.url }}" type="video/mp4">
+                        </video>
+                    
+                    {% else %}
+                        <img src="{{ h.media.url }}" alt="Event Highlight Image">
+                    {% endif %}
+                </div>
+
+                <div class="highlight-body">
+                    <div class="highlight-date">
+                        <i class="fa-solid fa-clock me-1 opacity-50"></i> UPLOADED {{ h.created_at|date:"d M Y" }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 empty-highlight">
+            <i class="fa-solid fa-photo-film text-muted"></i>
+            <h3 class="fw-bold text-muted">No Highlights Uploaded Yet</h3>
+            <p class="text-muted">
+                Highlights will be available after the event concludes.
+            </p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<br><br><br>
+{% endblock content %}

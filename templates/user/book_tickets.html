@@ -1,0 +1,245 @@
+{% extends "user/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* --- THE FIXES --- */
+
+    /* 1. Label Alignment Fix: Standardize height and spacing */
+    .form-group-pro {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label-pro {
+        color: #64748b; 
+        font-size: 0.65rem; 
+        text-transform: uppercase;
+        letter-spacing: 2.5px; 
+        font-weight: 800; 
+        margin-bottom: 12px; 
+        display: block;
+        height: 14px; /* Force consistent height */
+    }
+
+    /* 2. File Input "No File Chosen" Fix */
+    .file-input-wrapper {
+        position: relative;
+        overflow: hidden;
+        display: block;
+    }
+
+    /* We style the input to be transparent and pull the native button over our custom one */
+    .input-glass[type="file"] {
+        color: transparent; /* Hides the 'No file chosen' text */
+    }
+
+    .input-glass[type="file"]::file-selector-button {
+        background: var(--primary) !important;
+        color: white !important;
+        border: none !important;
+        padding: 8px 16px !important;
+        border-radius: 12px !important;
+        margin-right: 15px !important;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 0.75rem;
+        transition: 0.3s;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    /* 3. General Input Styling */
+    .input-glass {
+        background: rgba(255, 255, 255, 0.03) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 18px !important;
+        color: white !important;
+        padding: 14px 22px !important;
+        width: 100%;
+        transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .input-glass:focus {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 30px rgba(99, 102, 241, 0.2) !important;
+        outline: none;
+    }
+
+    /* 4. Select Dropdown Fix */
+    select.input-glass {
+        appearance: none;
+        cursor: pointer;
+        color: white !important;
+    }
+
+    /* Style the actual dropdown list menu */
+    select.input-glass option {
+        background-color: #0b0f19; /* Deep dark background */
+        color: #ffffff;
+        font-weight: 600;
+        padding: 15px;
+    }
+
+    /* Make the default "Choose Tier" text look like a faded placeholder */
+    select.input-glass option[value=""][disabled] {
+        color: #64748b;
+    }
+
+    .select-wrapper { position: relative; }
+    .select-wrapper::after {
+        content: '\f107'; 
+        font-family: 'Font Awesome 6 Free'; 
+        font-weight: 900;
+        position: absolute; 
+        right: 22px; 
+        top: 50%; 
+        transform: translateY(-50%);
+        color: var(--primary); 
+        pointer-events: none;
+        transition: 0.3s;
+    }
+
+    /* Add a subtle glow to the arrow when focusing the dropdown */
+    .select-wrapper:focus-within::after {
+        color: #fff;
+        text-shadow: 0 0 10px var(--primary);
+    }
+
+    /* Layout */
+    .booking-wrapper {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.05), transparent);
+        padding: 80px 20px;
+    }
+
+    .glass-booking-card {
+        background: rgba(10, 10, 10, 0.8);
+        backdrop-filter: blur(30px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 40px;
+        padding: 50px;
+        width: 100%;
+        max-width: 750px;
+        box-shadow: 0 50px 100px rgba(0,0,0,0.7);
+    }
+
+    .btn-checkout-pro {
+        background: #fff; color: #000; border: none;
+        padding: 20px; border-radius: 20px; font-weight: 800;
+        text-transform: uppercase; letter-spacing: 3px; width: 100%;
+        margin-top: 30px; box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+        transition: 0.4s; cursor: pointer;
+    }
+
+    .btn-checkout-pro:hover {
+        background: var(--primary); color: #fff;
+        box-shadow: 0 20px 40px rgba(99, 102, 241, 0.4);
+        transform: translateY(-5px);
+    }
+</style>
+
+<div class="booking-wrapper">
+    <div class="glass-booking-card">
+        
+        <div class="text-center mb-5">
+            <h6 class="text-primary fw-800 mb-2" style="letter-spacing: 5px;">RESERVATION</h6>
+            <h2 class="text-white fw-800 display-5" style="font-family: 'Rajdhani';">SECURE THE <span class="text-primary">VIBE.</span></h2>
+            <p class="text-muted small mt-2">Booking for: <strong class="text-white">{{ event.title }}</strong></p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="form-group-pro">
+                        <label class="form-label-pro">Full Name</label>
+                        <input type="text" name="name" class="input-glass" placeholder="Your Name" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-pro">
+                        <label class="form-label-pro">Email Address</label>
+                        <input type="email" name="email" class="input-glass" placeholder="email@vibe.com" required>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group-pro">
+                        <label class="form-label-pro">Phone Number</label>
+                        <input type="tel" name="phone_number" class="input-glass" placeholder="+91 ..." required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-pro">
+                        <label class="form-label-pro">Identification Proof</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" name="id_proof" class="input-glass" required id="fileInput">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-group-pro">
+                        <label class="form-label-pro">Residential Address</label>
+                        <textarea name="address" class="input-glass" rows="2" placeholder="Where do we send the details?" required></textarea>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group-pro">
+                        <label class="form-label-pro">Guest Count</label>
+                        <input type="number" name="num_persons" class="input-glass" min="1" max="20" value="1" required>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="form-group-pro">
+                        <label class="form-label-pro">Access Tier</label>
+                        <div class="select-wrapper">
+                            <select class="input-glass" name="ticket_type" required>
+                                <option value="" disabled selected>Choose Tier</option>
+                                
+                                {% if is_early_bird and event.early_bird_vip_price %}
+                                    <option value="VIP">VIP Elite Access - ₹{{ event.early_bird_vip_price }} (Early Bird)</option>
+                                {% else %}
+                                    <option value="VIP">VIP Elite Access - ₹{{ event.vip_price }}</option>
+                                {% endif %}
+                                
+                                {% if is_early_bird and event.early_bird_standard_price %}
+                                    <option value="Standard">Standard Admission - ₹{{ event.early_bird_standard_price }} (Early Bird)</option>
+                                {% else %}
+                                    <option value="Standard">Standard Admission - ₹{{ event.standard_price }}</option>
+                                {% endif %}
+                                
+                            </select>
+                        </div>
+                    </div>
+                </div> 
+            </div>
+
+            <button type="submit" class="btn btn-checkout-pro">
+                Confirm Reservation <i class="fa-solid fa-arrow-right-long ms-2"></i>
+            </button>
+
+            <div class="text-center mt-4 opacity-50">
+                <small class="small fw-bold text-white"><i class="fa-solid fa-shield-halved me-1"></i> SECURE ENCRYPTED TRANSACTION</small>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Optional: If you want the 'No file chosen' to show the actual filename in a custom way
+    const fileInput = document.getElementById('fileInput');
+    fileInput.addEventListener('change', function() {
+        if (this.files && this.files.length > 0) {
+            this.style.color = "white"; // Show text once file is selected
+        }
+    });
+</script>
+
+{% endblock content %}

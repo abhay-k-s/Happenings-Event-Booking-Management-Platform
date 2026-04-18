@@ -1,0 +1,233 @@
+{% extends 'organizers/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* --- ELITE ROSTER UI --- */
+    .btn-action-pro {
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-family: 'Rajdhani', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: 0.3s;
+        border: none;
+    }
+    .btn-primary-pro { background: #6366f1; color: #fff; }
+    .btn-primary-pro:hover { background: #4f46e5; box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3); }
+
+    /* Artist Cards */
+    .artist-card {
+        background: rgba(15, 17, 26, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        backdrop-filter: blur(15px);
+        overflow: hidden;
+        transition: all 0.4s ease;
+        text-align: center;
+        padding-bottom: 20px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    .artist-card:hover {
+        transform: translateY(-8px);
+        border-color: rgba(99, 102, 241, 0.4);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+
+    .artist-img-wrapper {
+        width: 100%;
+        height: 250px;
+        overflow: hidden;
+        position: relative;
+    }
+    .artist-img-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.8s ease;
+    }
+    .artist-card:hover .artist-img-wrapper img { transform: scale(1.08); }
+    
+    .artist-gradient {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(0deg, #0f111a 0%, transparent 60%);
+    }
+
+    /* Social Pills */
+    .social-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 35px; height: 35px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.05);
+        color: #fff;
+        text-decoration: none;
+        transition: 0.3s;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .social-pill:hover { background: #fff; color: #0f111a; }
+
+    /* Modal Styling */
+    .glass-input {
+        background: rgba(0,0,0,0.3) !important;
+        border: 1px solid rgba(255,255,255,0.1) !important;
+        color: #fff !important;
+        border-radius: 12px;
+        padding: 12px 15px;
+    }
+    .glass-input:focus { border-color: #6366f1 !important; box-shadow: 0 0 15px rgba(99,102,241,0.2) !important; }
+    /* Fix for invisible labels */
+    .pro-label {
+        color: #a5b4fc !important; /* A bright, soft indigo that pops on dark backgrounds */
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        margin-bottom: 8px;
+        display: block;
+        text-transform: uppercase;
+    }
+    /* Fix for the select dropdown */
+    select.glass-input {
+        appearance: none; /* Removes default browser styling */
+        background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem top 50%;
+        background-size: 0.65rem auto;
+        padding-right: 2.5rem;
+        cursor: pointer;
+    }
+    
+    /* Styles the dropdown list itself (only works in some browsers, but helps) */
+    select.glass-input option {
+        background-color: #0f111a;
+        color: #ffffff;
+        padding: 10px;
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            <h1 class="fw-800 text-white mb-1" style="font-family: 'Rajdhani'; letter-spacing: -1px; font-size: 2.5rem;">TALENT ROSTER</h1>
+            <p class="text-muted mb-0">Manage your exclusive artists and performers.</p>
+        </div>
+        <button class="btn-action-pro btn-primary-pro" data-bs-toggle="modal" data-bs-target="#addArtistModal">
+            <i class="fa-solid fa-plus me-2"></i> Add Artist
+        </button>
+    </div>
+
+    <div class="row g-4">
+        {% for artist in artists %}
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="artist-card">
+                <div class="artist-img-wrapper">
+                    {% if artist.image %}
+                        <img src="{{ artist.image.url }}" alt="{{ artist.name }}">
+                    {% else %}
+                        <div style="width:100%; height:100%; background:#1e1e2f; display:flex; align-items:center; justify-content:center;">
+                            <i class="fa-solid fa-user text-muted fa-3x"></i>
+                        </div>
+                    {% endif %}
+                    <div class="artist-gradient"></div>
+                    
+                    <a href="{% url 'delete_artist' artist.id %}" class="position-absolute top-0 end-0 m-3 text-danger bg-dark rounded-circle p-2" style="z-index: 10; opacity: 0.7; transition: 0.3s;" onclick="return confirm('Remove {{ artist.name }} from your roster?');" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">
+                        <i class="fa-solid fa-trash"></i>
+                    </a>
+                </div>
+                
+                <div class="px-3 pt-3 mt-auto">
+                    <h4 class="text-white fw-bold mb-1" style="font-family: 'Rajdhani';">{{ artist.name }}</h4>
+                    <p class="text-primary small fw-bold text-uppercase mb-3" style="letter-spacing: 1px;">{{ artist.role|default:"Performer" }}</p>
+                    {% if artist.event %}
+                        <div class="d-inline-block bg-dark border border-warning text-warning rounded px-2 py-1 mb-3 shadow-sm" style="font-size: 0.65rem; letter-spacing: 1px;">
+                            <i class="fa-solid fa-calendar-check me-1"></i> {{ artist.event.title|truncatechars:15 }}
+                        </div>
+                    {% else %}
+                        <div class="mb-3" style="height: 24px;"></div> {% endif %}
+                    
+                    <div class="d-flex justify-content-center gap-2">
+                        {% if artist.instagram_link %}
+                        <a href="{{ artist.instagram_link }}" target="_blank" class="social-pill"><i class="fa-brands fa-instagram"></i></a>
+                        {% endif %}
+                        {% if artist.spotify_link %}
+                        <a href="{{ artist.spotify_link }}" target="_blank" class="social-pill"><i class="fa-brands fa-spotify"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 text-muted glass-table-card" style="border: 1px dashed rgba(255,255,255,0.2); border-radius: 20px;">
+            <i class="fa-solid fa-microphone-lines fa-3x mb-3 opacity-25 mt-4"></i>
+            <h4 class="text-white">Your roster is empty.</h4>
+            <p class="mb-4">Add your first artist to start building your event lineups.</p>
+            <button class="btn-action-pro btn-primary-pro mb-4" data-bs-toggle="modal" data-bs-target="#addArtistModal">
+                <i class="fa-solid fa-plus me-2"></i> Add First Artist
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="modal fade" id="addArtistModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-secondary" style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.1);">
+            <form method="POST" action="{% url 'manage_artists' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-header border-0 pb-0 justify-content-center mt-4">
+                    <h4 class="text-white fw-800" style="font-family: 'Rajdhani';">NEW ARTIST</h4>
+                </div>
+                <div class="modal-body p-4 text-start">
+                    
+                    <div class="mb-3">
+                        <label class="pro-label">ARTIST NAME *</label>
+                        <input type="text" name="name" class="form-control glass-input" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="pro-label">ROLE / GENRE</label>
+                        <input type="text" name="role" class="form-control glass-input" placeholder="e.g., Techno DJ, Lead Vocalist">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="pro-label">PROFILE IMAGE *</label>
+                        <input type="file" name="image" class="form-control glass-input" accept="image/*" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="pro-label text-warning"><i class="fa-solid fa-link me-1"></i> ATTACH TO EVENT (OPTIONAL)</label>
+                        <select name="event_id" class="form-select glass-input text-white" style="background-color: rgba(0,0,0,0.5);">
+                            <option value="">-- No Event Selected (Roster Only) --</option>
+                            {% for e in my_events %}
+                                <option value="{{ e.id }}">{{ e.title }} ({{ e.date|date:"d M" }})</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted" style="font-size: 0.65rem;">Link this artist to a specific event lineup.</small>
+                    </div>
+
+                    <div class="row g-3 mb-2">
+                        <div class="col-6">
+                            <label class="pro-label"><i class="fa-brands fa-instagram me-1"></i> INSTAGRAM URL</label>
+                            <input type="url" name="instagram_link" class="form-control glass-input" placeholder="https://...">
+                        </div>
+                        <div class="col-6">
+                            <label class="pro-label"><i class="fa-brands fa-spotify me-1"></i> SPOTIFY URL</label>
+                            <input type="url" name="spotify_link" class="form-control glass-input" placeholder="https://...">
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer border-0 justify-content-center pb-4 pt-0">
+                    <button type="button" class="btn btn-link text-white-50 text-decoration-none me-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-action-pro btn-primary-pro px-5">Add to Roster</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    .complaint-card {
+        background: #fff; border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+        border: none; overflow: hidden;
+    }
+    .custom-table { width: 100%; border-collapse: separate; border-spacing: 0 12px; }
+    .custom-table thead th {
+        background-color: #f8f9fa; color: #8898aa;
+        font-size: 0.75rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 1px;
+        border: none; padding: 15px 24px;
+    }
+    .custom-table tbody tr { background-color: #fff; transition: transform 0.2s ease; }
+    .custom-table tbody tr:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+    .custom-table td {
+        padding: 20px 24px; vertical-align: middle;
+        border-bottom: 1px solid #f1f1f1; color: #525f7f; font-size: 0.9rem;
+    }
+    .custom-table td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+    .custom-table td:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+    .avatar-circle {
+        width: 45px; height: 45px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; color: white; font-size: 1.2rem;
+        background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+    }
+    .msg-preview {
+        background: #f8f9fa; padding: 10px 15px;
+        border-radius: 10px; color: #6c757d; font-size: 0.85rem;
+        max-width: 300px; display: inline-block; border-left: 3px solid #ff3366;
+    }
+</style>
+
+<div class="container-fluid p-0">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">User Complaints</h4>
+            <p class="text-muted small mb-0">Review and resolve user reported issues.</p>
+        </div>
+        <div style="width: 250px;">
+            <input type="text" id="complaintSearch" class="form-control form-control-sm border-0 shadow-sm" placeholder="Search subject or user...">
+        </div>
+    </div>
+
+    <div class="complaint-card">
+        <div class="table-responsive">
+            <table class="custom-table" id="complaintTable">
+                <thead>
+                    <tr>
+                        <th>User Details</th>
+                        <th>Subject</th>
+                        <th>Message Preview</th>
+                        <th>Date Received</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in complaints %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle me-3">
+                                    {{ i.user.user.first_name|slice:":1"|default:"U"|upper }}
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold text-dark">
+                                        {{ i.user.user.first_name|default:i.user.user.username }}
+                                    </h6>
+                                    <small class="text-muted d-block">{{ i.user.user.email }}</small>
+                                    <small class="text-muted"><i class="fa fa-phone me-1"></i>{{ i.user.phone }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="fw-bold text-dark">{{ i.subject }}</span></td>
+                        <td><div class="msg-preview text-truncate">{{ i.message }}</div></td>
+                        <td>
+                            <span class="text-secondary fw-medium fs-7">{{ i.created_at|date:"d M, Y" }}</span>
+                            <br><small class="text-muted">{{ i.created_at|date:"h:i A" }}</small>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-light text-primary fw-bold shadow-sm"><i class="fa fa-eye me-1"></i> View</button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr id="noComplaintRow">
+                        <td colspan="5" class="text-center py-5">
+                            <p class="text-muted">No complaints found.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const searchInput = document.getElementById('complaintSearch');
+        const table = document.getElementById('complaintTable');
+        
+        if(searchInput && table) {
+            searchInput.addEventListener('keyup', function() {
+                const searchText = this.value.toLowerCase();
+                const rows = table.querySelectorAll('tbody tr:not(#noComplaintRow)');
+
+                rows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    if (text.includes(searchText)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+    });
+</script>
+{% endblock content %}

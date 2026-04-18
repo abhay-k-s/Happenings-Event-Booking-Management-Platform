@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Happenings | Organizer Pro</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent: #6366f1; /* Electric Indigo */
+            --accent-glow: rgba(99, 102, 241, 0.5);
+            --sidebar-bg: #0b0f19;
+            --body-bg: #0f172a;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f1f5f9;
+            --text-dim: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--body-bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+            letter-spacing: -0.01em;
+        }
+
+        /* --- SIDEBAR --- */
+        #sidebar {
+            width: 280px; height: 100vh; position: fixed; top: 0; left: 0;
+            background: var(--sidebar-bg); border-right: 1px solid var(--glass-border);
+            z-index: 1000; transition: all 0.3s;
+        }
+
+        .sidebar-brand {
+            padding: 2.5rem 2rem; font-size: 1.5rem; font-weight: 800; color: #fff;
+            text-decoration: none; display: flex; align-items: center; letter-spacing: -1px;
+        }
+        .sidebar-brand span { color: var(--accent); }
+
+        .nav-link {
+            color: var(--text-dim); padding: 14px 28px; font-size: 0.95rem;
+            display: flex; align-items: center; font-weight: 500; transition: 0.2s;
+            border-radius: 0 50px 50px 0; margin-right: 20px;
+        }
+
+        .nav-link i { width: 25px; font-size: 1.1rem; margin-right: 12px; opacity: 0.7; }
+        .nav-link:hover { color: #fff; background: var(--glass); }
+        .nav-link.active {
+            color: #fff; background: linear-gradient(90deg, rgba(99, 102, 241, 0.2) 0%, transparent 100%);
+            border-left: 4px solid var(--accent);
+        }
+
+        .nav-label {
+            font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.15em;
+            color: #475569; margin: 30px 28px 10px; font-weight: 700;
+        }
+
+        /* --- MAIN CONTENT --- */
+        #content {
+            margin-left: 280px; width: calc(100% - 280px); min-height: 100vh;
+            transition: all 0.3s;
+        }
+
+        .top-navbar {
+            height: 80px; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px);
+            padding: 0 40px; display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 999; border-bottom: 1px solid var(--glass-border);
+        }
+
+        .user-pill {
+            background: var(--glass); border: 1px solid var(--glass-border);
+            padding: 6px 16px; border-radius: 50px; display: flex; align-items: center; gap: 10px;
+        }
+
+        /* --- UTILS --- */
+        .glass-card {
+            background: var(--glass); border: 1px solid var(--glass-border);
+            border-radius: 24px; backdrop-filter: blur(10px);
+        }
+
+        @media (max-width: 992px) {
+            #sidebar { margin-left: -280px; }
+            #sidebar.active { margin-left: 0; }
+            #content { margin-left: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav id="sidebar">
+        <a href="#" class="sidebar-brand">HAPP<span>ENINGS.</span></a>
+
+        <div class="nav flex-column mt-2">
+            <div class="nav-label">Core</div>
+            <a href="/organizers/" class="nav-link active"><i class="fa-solid fa-house-user"></i> Dashboard</a>
+            <a href="{% url 'view_events' %}" class="nav-link"><i class="fa-solid fa-clapperboard"></i> My Events</a>
+            <a href="{% url 'eventview' %}" class="nav-link"><i class="fa-solid fa-plus-square"></i> Create New</a>
+            <a href="{% url 'manage_artists' %}" class="nav-link"><i class="fa-solid fa-users"></i> Manage Artists</a>
+            
+
+            <div class="nav-label">Analytics</div>
+            <a href="{% url 'user_bookings' %}" class="nav-link"><i class="fa-solid fa-chart-line"></i> Sales Track</a>
+            <a href="{% url 'view_attendees' %}" class="nav-link"><i class="fa-solid fa-users"></i> Audience</a>
+            <a href="{% url 'view_ratings_organizers' %}" class="nav-link"><i class="fa-solid fa-star"></i> Reviews</a>
+            
+            {% comment %} <div class="nav-label">Check-in</div>
+            <a href="{% url 'add_attendees' %}" class="nav-link"><i class="fa-solid fa-qrcode"></i> Entry Manager</a> {% endcomment %}
+
+
+            <a href="{% url 'login' %}" class="nav-link text-danger mt-5"><i class="fa-solid fa-power-off"></i> Sign Out</a>
+        </div>
+    </nav>
+
+    <div id="content">
+        <div class="top-navbar">
+            <button class="btn btn-dark d-lg-none" id="sidebarCollapse"><i class="fa fa-bars"></i></button>
+            <div class="search-bar d-none d-md-block">
+                <span class="text-dim small">Console / <span class="text-white">Dashboard</span></span>
+            </div>
+            
+            <div class="d-flex align-items-center gap-3">
+                <div class="user-pill shadow-sm">
+                    <div class="text-end line-height-1">
+                        <div class="fw-bold small text-white">{{ request.user.username }}</div>
+                        <div class="text-dim" style="font-size: 0.65rem;">ORGANIZER</div>
+                    </div>
+                    <img src="https://ui-avatars.com/api/?name={{ request.user.username }}&background=6366f1&color=fff" class="rounded-circle" width="32">
+                </div>
+            </div>
+        </div>
+
+        <div class="p-5">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#sidebarCollapse').on('click', function() {
+                $('#sidebar').toggleClass('active');
+            });
+        });
+    </script>
+</body>
+</html>

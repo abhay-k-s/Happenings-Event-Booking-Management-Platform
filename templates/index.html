@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<style>
+    /* --- HERO MESH --- */
+    .hero-pro {
+        padding: 180px 0 120px;
+        background: radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.1) 0%, transparent 40%),
+                    radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 40%);
+        text-align: center;
+    }
+
+    .hero-title {
+        font-family: 'Rajdhani';
+        font-size: 6rem;
+        font-weight: 800;
+        line-height: 0.8;
+        letter-spacing: -3px;
+        margin-bottom: 30px;
+        background: linear-gradient(180deg, #fff 0%, #475569 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* --- COUNTDOWN TERMINAL --- */
+    .countdown-terminal {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        border-radius: 40px;
+        padding: 50px;
+        margin-top: -80px;
+        position: relative;
+        z-index: 100;
+        box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+    }
+
+    .unit-box {
+        text-align: center;
+    }
+    .unit-val {
+        display: block;
+        font-size: 4.5rem;
+        font-weight: 800;
+        font-family: 'Rajdhani';
+        color: var(--primary);
+        line-height: 1;
+        text-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+    }
+    .unit-label {
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+
+    /* --- EVENT CARDS --- */
+    .glass-event-card {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        border-radius: 30px;
+        overflow: hidden;
+        transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .glass-event-card:hover {
+        transform: translateY(-15px);
+        border-color: var(--primary);
+        box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+    }
+
+    .event-image {
+        height: 280px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .event-image img {
+        width: 100%; height: 100%; object-fit: cover;
+        transition: 0.8s;
+    }
+    .glass-event-card:hover .event-image img { scale: 1.1; filter: brightness(0.7); }
+
+    .category-tag {
+        position: absolute; top: 20px; right: 20px;
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(10px);
+        padding: 5px 15px; border-radius: 50px;
+        font-size: 0.65rem; font-weight: 800; letter-spacing: 1px;
+    }
+</style>
+
+<section class="hero-pro">
+    <div class="container">
+        <h6 class="text-primary fw-bold mb-3" style="letter-spacing: 5px;">EXCLUSIVE ACCESS</h6>
+        <h1 class="hero-title">EXPERIENCE <br>THE ABSOLUTE.</h1>
+        <p class="text-muted mx-auto mb-5" style="max-width: 600px;">The world's premium event discovery platform. Verified organizers, instant booking, and the most elite crowds.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="#upcoming" class="btn btn-neon px-5 py-3">Explore Events</a>
+            <a href="{% url 'login' %}" class="btn btn-outline-light rounded-pill px-5 py-3 border-opacity-25 fw-bold">Post Event</a>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="countdown-terminal">
+        <div class="row align-items-center">
+            <div class="col-lg-4 text-center text-lg-start mb-4 mb-lg-0">
+                <span class="badge bg-primary-subtle text-primary mb-2">NEAREST HAPPENING</span>
+                <h2 class="fw-800 text-white mb-0" style="font-family: 'Rajdhani';">{{ next_event.title|default:"Stay Tuned" }}</h2>
+                <p class="text-muted mb-0"><i class="fa fa-location-arrow me-2 text-primary"></i>{{ next_event.venue }}</p>
+            </div>
+            <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center" id="liveTimer">
+                    <div class="unit-box">
+                        <span class="unit-val" id="d">00</span>
+                        <span class="unit-label">Days</span>
+                    </div>
+                    <div class="unit-box">
+                        <span class="unit-val" id="h">00</span>
+                        <span class="unit-label">Hours</span>
+                    </div>
+                    <div class="unit-box">
+                        <span class="unit-val" id="m">00</span>
+                        <span class="unit-label">Mins</span>
+                    </div>
+                    <div class="unit-box">
+                        <span class="unit-val text-accent" id="s">00</span>
+                        <span class="unit-label">Secs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section id="about" class="py-5 mt-5">
+    <div class="container py-5">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6">
+                <h6 class="text-primary fw-bold" style="letter-spacing: 3px;">THE MANIFESTO</h6>
+                <h2 class="display-4 fw-800 mb-4" style="font-family: 'Rajdhani';">WE REDEFINE YOUR <br><span class="text-primary">SOCIAL CIRCLE.</span></h2>
+                <p class="text-muted lead">Happenings is more than a ticket platform. It is a bridge to the moments that define you. We partner with elite venues and artists to ensure your night is nothing short of legendary.</p>
+                <div class="row mt-4">
+                    <div class="col-4 border-end border-secondary">
+                        <h4 class="fw-bold text-white">50K+</h4>
+                        <small class="text-muted">GUESTS</small>
+                    </div>
+                    <div class="col-4 border-end border-secondary">
+                        <h4 class="fw-bold text-white">200+</h4>
+                        <small class="text-muted">PARTIES</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="fw-bold text-white">100%</h4>
+                        <small class="text-muted">VERIFIED</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="position-relative">
+                    <img src="https://images.unsplash.com/photo-1514525253361-bee8718a74a2" class="img-fluid rounded-5 shadow-lg" alt="">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if trending_events %}
+<section id="trending" class="py-5" style="background: radial-gradient(circle at 50% 50%, rgba(255, 215, 0, 0.05) 0%, transparent 60%);">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h6 class="fw-bold mb-3" style="letter-spacing: 4px; color: #ffd700;"><i class="fa-solid fa-fire me-2"></i>TRENDING NOW</h6>
+            <h2 class="display-5 fw-800 text-white" style="font-family: 'Rajdhani';">THE PEOPLE'S CHOICE.</h2>
+        </div>
+        
+        <div class="row justify-content-center g-4">
+            {% for event in trending_events %}
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-event-card" style="border-color: rgba(255, 215, 0, 0.3);">
+                    <div class="event-image">
+                        <div class="category-tag text-dark fw-bold" style="left: 20px; right: auto; background: #ffd700;">
+                            <i class="fa-solid fa-heart text-danger me-1"></i> {{ event.like_count }}
+                        </div>
+                        
+                        <img src="{{ event.image.url }}" alt="">
+                        <div class="category-tag text-white">{{ event.gener|upper }}</div>
+                    </div>
+                    
+                    <div class="p-4 d-flex flex-column" style="flex: 1;">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-warning small fw-bold">{{ event.date|date:"d M" }}</span>
+                            <span class="text-muted small fw-bold">{{ event.time }}</span>
+                        </div>
+                        <h4 class="text-white fw-bold mb-3">{{ event.title }}</h4>
+                        <p class="text-muted small mb-4"><i class="fa fa-map-pin me-2 text-danger"></i>{{ event.venue }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <div class="text-white fw-800 fs-5">₹{{ event.standard_price }}</div>
+                            <a href="{% url 'login' %}" class="btn btn-outline-warning btn-sm px-4 fw-bold">VIEW EVENT</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section id="upcoming" class="py-5">
+    <div class="container py-5">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <h2 class="display-5 fw-800" style="font-family: 'Rajdhani';">UPCOMING <br>HAPPENINGS.</h2>
+            <a href="#" class="text-primary fw-bold text-decoration-none">DISCOVER ALL <i class="fa fa-arrow-right ms-2"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for event in events %}
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-event-card">
+                    <div class="event-image">
+                        <img src="{{ event.image.url }}" alt="">
+                        <div class="category-tag text-white">{{ event.gener|upper }}</div>
+                    </div>
+                    <div class="p-4 d-flex flex-column" style="flex: 1;">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-primary small fw-bold">{{ event.date|date:"d M" }}</span>
+                            <span class="text-muted small fw-bold">{{ event.time }}</span>
+                        </div>
+                        <h4 class="text-white fw-bold mb-3">{{ event.title }}</h4>
+                        <p class="text-muted small mb-4"><i class="fa fa-map-pin me-2 text-danger"></i>{{ event.venue }}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <div class="text-white fw-800 fs-5">₹{{ event.standard_price }}</div>
+                            <a href="{% url 'login' %}" class="btn btn-neon btn-sm px-4">BOOK NOW</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="contact" class="py-5 mb-5">
+    <div class="container">
+        <div class="countdown-terminal p-5 text-center">
+            <h2 class="fw-800 mb-3" style="font-family: 'Rajdhani';">HAVE AN INQUIRY?</h2>
+            <p class="text-muted mb-5">Our concierge team is available 24/7 for support.</p>
+            <div class="row justify-content-center g-4">
+                <div class="col-md-3">
+                    <div class="p-4 rounded-4 border border-secondary border-opacity-25">
+                        <i class="fa fa-envelope text-primary fs-3 mb-3"></i>
+                        <h6 class="text-white">EMAIL</h6>
+                        <small class="text-muted">concierge@happenings.com</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="p-4 rounded-4 border border-secondary border-opacity-25">
+                        <i class="fa fa-phone-volume text-primary fs-3 mb-3"></i>
+                        <h6 class="text-white">WHATSAPP</h6>
+                        <small class="text-muted">+91 99000 88776</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    {% if next_event %}
+    const target = new Date("{{ next_event.date|date:'Y-m-d' }}T{{ next_event.time }}").getTime();
+
+    const updateTimer = setInterval(() => {
+        const now = new Date().getTime();
+        const diff = target - now;
+
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+        document.getElementById("d").innerText = d < 10 ? "0"+d : d;
+        document.getElementById("h").innerText = h < 10 ? "0"+h : h;
+        document.getElementById("m").innerText = m < 10 ? "0"+m : m;
+        document.getElementById("s").innerText = s < 10 ? "0"+s : s;
+
+        if (diff < 0) {
+            clearInterval(updateTimer);
+            document.getElementById("liveTimer").innerHTML = "<h1 class='text-white fw-800'>HAPPENING NOW!</h1>";
+        }
+    }, 1000);
+    {% endif %}
+</script>
+
+{% endblock content %}

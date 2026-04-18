@@ -1,0 +1,268 @@
+{% extends "user/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* --- BEYOND ULTRA PRO V3: CINEMATIC DISCOVERY --- */
+    
+    /* Background Glow Effects */
+    .discovery-canvas {
+        position: relative;
+        overflow: hidden;
+        padding-bottom: 100px;
+    }
+
+    /* Cinematic Header */
+    .discovery-header-v3 {
+        padding: 100px 0 60px;
+        text-align: center;
+        position: relative;
+        z-index: 2;
+    }
+
+    .discovery-header-v3 .super-title {
+        font-family: 'Rajdhani';
+        font-size: 6rem;
+        font-weight: 800;
+        line-height: 0.8;
+        letter-spacing: -4px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+        background: linear-gradient(180deg, #fff 30%, rgba(255,255,255,0.1));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* Advanced Search Console */
+    .search-console-pro {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.02);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 100px;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .search-console-pro:focus-within {
+        border-color: var(--primary);
+        box-shadow: 0 0 50px rgba(99, 102, 241, 0.2);
+        transform: scale(1.02);
+    }
+
+    .input-pro-v3 {
+        background: transparent !important;
+        border: none !important;
+        color: white !important;
+        padding: 15px 35px !important;
+        font-size: 1.1rem;
+        font-weight: 500;
+        width: 100%;
+    }
+
+    .btn-search-v3 {
+        background: var(--primary);
+        color: white;
+        border: none;
+        height: 60px;
+        width: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 5px;
+        transition: 0.3s;
+        box-shadow: 0 10px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-search-v3:hover {
+        background: #fff;
+        color: var(--primary);
+        transform: rotate(90deg);
+    }
+
+    /* High-Fashion Cards */
+    .event-luxury-card {
+        position: relative;
+        background: #0d0d0d;
+        border-radius: 45px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.05);
+        transition: 0.7s cubic-bezier(0.19, 1, 0.22, 1);
+        height: 100%;
+    }
+
+    .event-luxury-card:hover {
+        transform: translateY(-20px);
+        border-color: var(--primary);
+        box-shadow: 0 50px 100px rgba(0,0,0,0.8);
+    }
+
+    .luxury-img-wrap {
+        height: 450px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .luxury-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: 1.5s ease;
+        filter: saturate(0.8);
+    }
+
+    .event-luxury-card:hover .luxury-img-wrap img {
+        scale: 1.15;
+        filter: saturate(1.2) brightness(0.8);
+    }
+
+    /* Floating Content Layer */
+    .luxury-content-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        padding: 40px;
+        background: linear-gradient(to top, #000 30%, transparent 100%);
+        transition: 0.5s;
+    }
+
+    .event-luxury-card:hover .luxury-content-overlay {
+        padding-bottom: 50px;
+    }
+
+    .luxury-badge {
+        background: var(--primary);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 100px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 15px;
+        display: inline-block;
+    }
+
+    .luxury-title {
+        font-family: 'Rajdhani';
+        font-size: 2.2rem;
+        font-weight: 700;
+        line-height: 1;
+        color: #fff;
+        margin-bottom: 10px;
+    }
+
+    .luxury-meta {
+        font-size: 0.8rem;
+        color: rgba(255,255,255,0.5);
+        margin-bottom: 25px;
+        display: flex;
+        gap: 15px;
+        font-weight: 500;
+    }
+
+    .luxury-price-btn {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: 0.5s 0.1s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    .event-luxury-card:hover .luxury-price-btn {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .btn-claim {
+        background: #fff;
+        color: #000;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 100px;
+        font-weight: 800;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .btn-claim:hover {
+        background: var(--primary);
+        color: #fff;
+        box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5);
+    }
+
+    .price-display {
+        font-family: 'Rajdhani';
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--primary);
+    }
+</style>
+
+<div class="discovery-canvas">
+    <div class="container">
+        <header class="discovery-header-v3">
+            <h1 class="super-title">Explore <br>The <span style="color: var(--primary);">Vibe.</span></h1>
+            
+            <div class="search-console-pro">
+                <form method="GET" action="" class="d-flex w-100 align-items-center">
+                    <input type="text" name="search" class="input-pro-v3" 
+                           placeholder="Search by artist, venue or genre..." value="{{ request.GET.search }}">
+                    <button type="submit" class="btn-search-v3">
+                        <i class="fa fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <div class="row g-5">
+            {% for i in events %}
+            <div class="col-xl-4 col-lg-6">
+                <div class="event-luxury-card">
+                    <div class="luxury-img-wrap">
+                        {% if i.image %}
+                            <img src="{{ i.image.url }}" alt="{{ i.title }}">
+                        {% else %}
+                            <div class="w-100 h-100 bg-dark d-flex align-items-center justify-content-center">NO MEDIA</div>
+                        {% endif %}
+                        
+                        <div class="luxury-content-overlay">
+                            <span class="luxury-badge">{{ i.gener }}</span>
+                            <h2 class="luxury-title">{{ i.title }}</h2>
+                            <div class="luxury-meta">
+                                <span><i class="fa fa-calendar-day me-2 text-primary"></i>{{ i.date|date:"d M" }}</span>
+                                <span><i class="fa fa-clock me-2 text-primary"></i>{{ i.time }}</span>
+                            </div>
+                            
+                            <div class="luxury-price-btn">
+                                <div class="price-display">₹{{ i.standard_price }}</div>
+                                <a href="{% url 'view_details' %}?id={{ i.id }}" class="btn btn-claim">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fa-solid fa-wind fa-4x text-muted mb-4 opacity-10"></i>
+                <h2 class="text-muted fw-800">THE CALM BEFORE THE STORM.</h2>
+                <p class="text-muted">No events match your criteria. Try another keyword.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<br><br><br>
+
+{% endblock content %}

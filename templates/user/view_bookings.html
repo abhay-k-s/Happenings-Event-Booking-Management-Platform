@@ -1,0 +1,207 @@
+{% extends "user/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* --- BEYOND ULTRA PRO: PASS WALLET --- */
+    .wallet-container {
+        padding-bottom: 100px;
+    }
+
+    .section-title-wallet {
+        font-family: 'Rajdhani';
+        font-size: 3.5rem;
+        font-weight: 800;
+        letter-spacing: -2px;
+        margin-bottom: 50px;
+        text-align: center;
+    }
+
+    /* Pass Card UI */
+    .pass-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--neon-border);
+        border-radius: 35px;
+        overflow: hidden;
+        transition: 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        backdrop-filter: blur(10px);
+        margin-bottom: 30px;
+    }
+
+    .pass-card:hover {
+        transform: translateY(-10px);
+        border-color: var(--primary);
+        box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+    }
+
+    /* Ticket Top Section */
+    .pass-header {
+        padding: 30px;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), transparent);
+        border-bottom: 1px dashed var(--neon-border);
+        position: relative;
+    }
+
+    /* Ticket Cut-outs (The "Punch" circles) */
+    .pass-header::before, .pass-header::after {
+        content: "";
+        position: absolute;
+        bottom: -15px;
+        width: 30px;
+        height: 30px;
+        background: var(--dark);
+        border-radius: 50%;
+        border: 1px solid var(--neon-border);
+    }
+    .pass-header::before { left: -16px; border-right-color: transparent; }
+    .pass-header::after { right: -16px; border-left-color: transparent; }
+
+    .pass-body { padding: 30px; }
+
+    /* Info Blocks */
+    .pass-info-label {
+        font-size: 0.6rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #64748b;
+        font-weight: 800;
+        display: block;
+        margin-bottom: 5px;
+    }
+    .pass-info-val {
+        font-family: 'Rajdhani';
+        font-size: 1.1rem;
+        color: #fff;
+        font-weight: 600;
+    }
+
+    /* Status Tags */
+    .status-pill {
+        padding: 6px 16px;
+        border-radius: 100px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .st-approved { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid #10b981; }
+    .st-paid { background: rgba(99, 102, 241, 0.1); color: #818cf8; border: 1px solid #818cf8; }
+    .st-pending { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid #f59e0b; }
+    /* NEW: Cancelled Badge Style */
+    .st-cancelled { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; }
+
+    /* Action Buttons */
+    .btn-pass-action {
+        width: 100%;
+        padding: 12px;
+        border-radius: 15px;
+        font-weight: 800;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: 0.3s;
+        border: none;
+        margin-top: 10px;
+    }
+    .btn-pay { background: #fff; color: #000; }
+    .btn-pay:hover { background: var(--primary); color: #fff; }
+    
+    .btn-ticket { background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--neon-border); }
+    .btn-ticket:hover { border-color: #fff; }
+
+    .btn-cancel { background: transparent; color: #ef4444; font-size: 0.7rem; }
+    .btn-cancel:hover { text-decoration: underline; }
+</style>
+
+<div class="container wallet-container">
+    <h1 class="section-title-wallet text-white">YOUR <span class="text-primary">PASSES.</span></h1>
+
+    <div class="row g-4">
+        {% for i in bookings %}
+        <div class="col-lg-4 col-md-6">
+            <div class="pass-card h-100 {% if i.Status == 'Cancelled' %}opacity-50{% endif %}">
+                <div class="pass-header">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="pass-info-label">Event</span>
+                            <h4 class="text-white fw-800 mb-0" style="font-family: 'Rajdhani';">{{ i.event.title }}</h4>
+                        </div>
+                        
+                        <span class="status-pill {% if i.Status == 'approved' %}st-approved{% elif i.Status == 'paid' %}st-paid{% elif i.Status == 'Cancelled' %}st-cancelled{% else %}st-pending{% endif %}">
+                            {{ i.Status }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="pass-body">
+                    <div class="row mb-4">
+                        <div class="col-6 mb-3">
+                            <span class="pass-info-label">Venue</span>
+                            <span class="pass-info-val">{{ i.event.venue|truncatechars:15 }}</span>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <span class="pass-info-label">Date & Time</span>
+                            <span class="pass-info-val">{{ i.event.date|date:"d M" }} @ {{ i.event.time }}</span>
+                        </div>
+                        <div class="col-6">
+                            <span class="pass-info-label">Guests</span>
+                            <span class="pass-info-val">{{ i.No_of_persons }}</span>
+                        </div>
+                        <div class="col-6">
+                            <span class="pass-info-label">Total Amount</span>
+                            <span class="pass-info-val {% if i.Status == 'Cancelled' %}text-danger text-decoration-line-through{% else %}text-primary{% endif %}">₹{{ i.Total_price }}</span>
+                        </div>
+                    </div>
+
+                    <div class="border-top border-secondary border-opacity-10 pt-3">
+                        <div class="d-flex flex-column gap-2">
+                            {% if i.Status == 'approved' %}
+                                <a href="{% url 'payment' %}?id={{ i.id }}" class="btn btn-pass-action btn-pay text-decoration-none text-center">
+                                    Proceed to Payment <i class="fa-solid fa-credit-card ms-2"></i>
+                                </a>
+                                <a href="{% url 'cancel_booking' %}?id={{ i.id }}" class="btn btn-pass-action btn-cancel text-decoration-none text-center" onclick="return confirm('Cancel this reservation?')">
+                                    Discard Reservation
+                                </a>
+                                
+                            {% elif i.Status == 'paid' %}
+                                <a href="{% url 'ticket_view' i.id %}" class="btn btn-pass-action btn-ticket text-decoration-none text-center">
+                                    View Digital Ticket <i class="fa-solid fa-qrcode ms-2"></i>
+                                </a>
+                                 <a href="{% url 'event_highlights' i.event.id %}" 
+                                    class="btn btn-pass-action btn-ticket text-decoration-none text-center mt-2">
+                                        View Event Highlights <i class="fa-solid fa-play ms-2 text-danger"></i>
+                                </a>
+                                <a href="{% url 'review' %}?id={{ i.id }}" class="btn btn-pass-action btn-ticket text-decoration-none text-center mt-2">
+                                    Leave a Review <i class="fa-solid fa-star ms-2 text-warning"></i>
+                                </a>
+                                
+                            {% elif i.Status == 'Cancelled' %}
+                                <div class="text-center py-2">
+                                    <span class="text-danger small fw-bold"><i class="fa-solid fa-ban me-1"></i> BOOKING CANCELLED</span>
+                                </div>
+                                
+                            {% else %}
+                                <div class="text-center py-2">
+                                    <span class="text-muted small fw-bold">RESERVATION UNDER REVIEW</span>
+                                    <a href="{% url 'cancel_booking' %}?id={{ i.id }}" class="btn btn-pass-action btn-cancel d-block">Cancel Request</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fa-solid fa-ticket fa-4x text-muted mb-4 opacity-10"></i>
+            <h2 class="text-muted fw-800">NO PASSES FOUND.</h2>
+            <p class="text-muted">Start your journey by discovering upcoming events.</p>
+            <a href="{% url 'view_events_user' %}" class="btn btn-primary rounded-pill px-5 mt-3">Browse Lineup</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<br><br><br>
+
+{% endblock content %}

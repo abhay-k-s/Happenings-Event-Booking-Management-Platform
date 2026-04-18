@@ -1,0 +1,341 @@
+{% extends "user/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* --- BEYOND ULTRA PRO UI --- */
+    
+    /* Animations */
+    @keyframes slowZoom {
+        0% { transform: scale(1); }
+        100% { transform: scale(1.15); }
+    }
+    @keyframes slideUpFade {
+        0% { opacity: 0; transform: translateY(40px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes flash { 
+        0%, 100% { opacity: 1; } 
+        50% { opacity: 0.5; } 
+    }
+    
+    .flash-badge { 
+        animation: flash 2s infinite; 
+    }
+
+    .cinematic-header {
+        position: relative;
+        height: 55vh;
+        border-radius: 40px;
+        margin: 20px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.1);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    .cinematic-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.5) contrast(1.1);
+        animation: slowZoom 25s linear infinite alternate;
+    }
+
+    .header-overlay {
+        position: absolute;
+        bottom: 0; left: 0; width: 100%;
+        padding: 80px 60px 60px;
+        background: linear-gradient(to top, #0b0f19 5%, rgba(11, 15, 25, 0.8) 40%, transparent 100%);
+    }
+
+    /* --- DETAILS CONSOLE --- */
+    .glass-console {
+        background: rgba(15, 17, 26, 0.75);
+        backdrop-filter: blur(25px) saturate(200%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 30px;
+        padding: 50px;
+        margin-top: -120px;
+        position: relative;
+        z-index: 10;
+        box-shadow: 0 30px 80px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1);
+        animation: slideUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Meta Grid Upgrades */
+    .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+        margin: 40px 0;
+        padding: 0;
+    }
+
+    .meta-item {
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(255,255,255,0.05);
+        border-radius: 20px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        transition: 0.3s;
+    }
+    .meta-item:hover {
+        background: rgba(255,255,255,0.05);
+        transform: translateY(-3px);
+    }
+
+    .meta-item i {
+        font-size: 1.5rem;
+        color: var(--accent-indigo, #6366f1);
+        margin-bottom: 15px;
+        opacity: 0.8;
+    }
+
+    .meta-item label {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #94a3b8;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .meta-item span {
+        font-family: 'Rajdhani';
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1.2;
+    }
+
+    /* --- TICKET TIERS --- */
+    .tier-card {
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 24px;
+        padding: 30px;
+        transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .tier-card.vip {
+        background: linear-gradient(145deg, rgba(255, 215, 0, 0.05) 0%, rgba(0,0,0,0.4) 100%);
+        border-color: rgba(255, 215, 0, 0.3);
+    }
+    .tier-card.vip:hover {
+        border-color: #ffd700;
+        box-shadow: 0 15px 40px rgba(255, 215, 0, 0.15);
+        transform: translateY(-5px);
+    }
+
+    .tier-card.std:hover {
+        border-color: #6366f1;
+        box-shadow: 0 15px 40px rgba(99, 102, 241, 0.15);
+        transform: translateY(-5px);
+    }
+
+    .tier-price {
+        font-family: 'Rajdhani';
+        font-size: 3rem;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1;
+        margin: 15px 0;
+    }
+
+    .btn-book-neon {
+        background: #fff;
+        color: #000;
+        border: none;
+        padding: 18px 40px;
+        border-radius: 100px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        width: 100%;
+        margin-top: 30px;
+        transition: 0.4s;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+    .btn-book-neon:hover {
+        background: var(--accent-indigo, #6366f1);
+        color: #fff;
+        box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        transform: translateY(-3px);
+    }
+
+    .lineup-avatar {
+        width: 60px; height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid rgba(255,255,255,0.1);
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="cinematic-header">
+        {% if events.image %}
+            <img src="{{ events.image.url }}" class="cinematic-img" alt="{{ events.title }}">
+        {% else %}
+            <div class="w-100 h-100 bg-dark cinematic-img"></div>
+        {% endif %}
+        
+        <div class="header-overlay">
+            <div class="container d-flex justify-content-between align-items-end">
+                <div>
+                    <span class="badge rounded-pill px-3 py-2 mb-3 fw-bold" style="background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.3); letter-spacing: 2px;">
+                        {{ events.gener|upper }}
+                    </span>
+                    <h1 class="display-2 fw-800 text-white mb-0" style="font-family: 'Rajdhani'; letter-spacing: -2px;">{{ events.title }}</h1>
+                </div>
+                
+                {% if events.highlights.all %}
+                <a href="{% url 'event_highlights' events.id %}" class="btn btn-outline-light rounded-pill px-4 py-2 fw-bold" style="background: rgba(255,255,255,0.1); backdrop-filter: blur(5px);">
+                    <i class="fa-solid fa-play text-primary me-2"></i> View Media Vault
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="container mb-5">
+        <div class="row justify-content-center">
+            <div class="col-xl-11">
+                <div class="glass-console">
+                    <div class="row">
+                        <div class="col-lg-7 pe-lg-5">
+                            
+                            <h4 class="text-white fw-800 mb-3" style="letter-spacing: 1px; font-family: 'Rajdhani'; font-size: 2rem;">THE EXPERIENCE.</h4>
+                            <p class="text-white-50 mb-5" style="font-size: 1.1rem; line-height: 1.8; font-weight: 300;">
+                                {{ events.description|linebreaksbr }}
+                            </p>
+
+                            <div class="meta-grid">
+                                <div class="meta-item">
+                                    <i class="fa-solid fa-location-dot text-danger"></i>
+                                    <label>Location</label>
+                                    <span>{{ events.venue }}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fa-regular fa-calendar-check text-info"></i>
+                                    <label>Date</label>
+                                    <span>{{ events.date|date:"d M Y" }}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fa-regular fa-clock text-warning"></i>
+                                    <label>Start Time</label>
+                                    <span>{{ events.time }}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fa-solid fa-shield-check text-success"></i>
+                                    <label>Organizer</label>
+                                    <span>{{ events.organizer.user.first_name|default:"Verified" }}</span>
+                                </div>
+                            </div>
+
+                            {% if events.artists.all %}
+                            <div class="mt-5 pt-4 border-top border-secondary border-opacity-25">
+                                <h5 class="text-white fw-bold mb-4" style="letter-spacing: 2px; font-family: 'Rajdhani';">OFFICIAL LINEUP</h5>
+                                <div class="d-flex flex-wrap gap-4">
+                                    {% for artist in events.artists.all %}
+                                    <div class="d-flex align-items-center gap-3 bg-dark px-4 py-3 rounded-pill border border-secondary border-opacity-25">
+                                        {% if artist.image %}
+                                            <img src="{{ artist.image.url }}" class="lineup-avatar" alt="{{ artist.name }}">
+                                        {% else %}
+                                            <div class="lineup-avatar bg-secondary d-flex align-items-center justify-content-center text-white"><i class="fa fa-user"></i></div>
+                                        {% endif %}
+                                        <div>
+                                            <h6 class="text-white fw-bold mb-0 m-0" style="font-family: 'Rajdhani'; font-size: 1.2rem;">{{ artist.name }}</h6>
+                                            <small class="text-primary fw-bold" style="letter-spacing: 1px; font-size: 0.65rem; text-transform: uppercase;">{{ artist.role }}</small>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="col-lg-5 mt-5 mt-lg-0">
+                            <div class="d-flex flex-column gap-4">
+                                
+                                <div class="tier-card vip">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h5 class="text-warning fw-800 m-0" style="letter-spacing: 2px;">VIP ELITE</h5>
+                                            {% if is_early_bird and events.early_bird_vip_price %}
+                                                <span class="badge bg-success text-white mt-2 fw-bold px-2 py-1 flash-badge"><i class="fa fa-bolt me-1"></i> EARLY BIRD ACTIVE</span>
+                                            {% else %}
+                                                <span class="badge bg-warning text-dark mt-2 fw-bold px-2 py-1"><i class="fa fa-fire me-1"></i> SELLING FAST</span>
+                                            {% endif %}
+                                        </div>
+                                        <i class="fa fa-crown text-warning fs-3 opacity-75"></i>
+                                    </div>
+                                    
+                                    <div class="tier-price mt-3 mb-2">
+                                        {% if is_early_bird and events.early_bird_vip_price %}
+                                            <span class="text-danger text-decoration-line-through fs-5 me-2 opacity-50">₹{{ events.vip_price }}</span> 
+                                            <span class="text-success">₹{{ events.early_bird_vip_price }}</span>
+                                        {% else %}
+                                            ₹{{ events.vip_price }}
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom border-warning border-opacity-25 pb-3">
+                                        <small class="text-white-50"><i class="fa-solid fa-ticket text-warning me-2"></i> Only {{ events.vip_capacity }} spots left</small>
+                                    </div>
+                                    <ul class="list-unstyled text-white-50 small mb-0" style="line-height: 2;">
+                                        <li><i class="fa-solid fa-check text-warning me-2"></i> Priority Skip-the-Line Entry</li>
+                                        <li><i class="fa-solid fa-check text-warning me-2"></i> Premium Viewing Area</li>
+                                        <li><i class="fa-solid fa-check text-warning me-2"></i> Exclusive Bar Access</li>
+                                    </ul>
+                                </div>
+
+                                <div class="tier-card std">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div>
+                                            <h6 class="text-white fw-800 m-0" style="letter-spacing: 2px; opacity: 0.8;">GENERAL ADMISSION</h6>
+                                            {% if is_early_bird and events.early_bird_standard_price %}
+                                                <span class="badge bg-success text-white mt-2 fw-bold px-2 py-1 flash-badge"><i class="fa fa-bolt me-1"></i> EARLY BIRD ACTIVE</span>
+                                            {% endif %}
+                                        </div>
+                                        <i class="fa-solid fa-users text-white-50 fs-4"></i>
+                                    </div>
+                                    
+                                    <div class="tier-price mt-3 mb-2" style="font-size: 2.2rem;">
+                                        {% if is_early_bird and events.early_bird_standard_price %}
+                                            <span class="text-danger text-decoration-line-through fs-5 me-2 opacity-50">₹{{ events.standard_price }}</span> 
+                                            <span class="text-success">₹{{ events.early_bird_standard_price }}</span>
+                                        {% else %}
+                                            ₹{{ events.standard_price }}
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <small class="text-white-50"><i class="fa-solid fa-ticket me-2"></i> {{ events.standard_capacity }} spots left</small>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <a href="{% url 'book_tickets' %}?id={{ events.id }}" class="btn btn-book-neon">
+                                Proceed to Checkout <i class="fa-solid fa-arrow-right ms-2"></i>
+                            </a>
+                            
+                            <div class="text-center mt-4">
+                                <span class="text-muted small"><i class="fa fa-lock me-1 text-success"></i> Secure AES-256 Encrypted Checkout</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

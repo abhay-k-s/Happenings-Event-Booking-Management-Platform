@@ -1,0 +1,100 @@
+{% extends "user/base.html" %}
+{% block content %}
+
+<style>
+    .section-title-huge {
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 3.5rem;
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .section-subtitle {
+        color: #94a3b8;
+        letter-spacing: 4px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 40px;
+    }
+
+    /* --- SYSTEM ANNOUNCEMENT ALERTS --- */
+    .glass-alert {
+        background: rgba(239, 68, 68, 0.05);
+        border: 1px solid rgba(239, 68, 68, 0.15);
+        border-left: 4px solid #ef4444; 
+        backdrop-filter: blur(15px);
+        border-radius: 16px;
+        padding: 30px;
+        margin-bottom: 25px;
+        color: #fff;
+        display: flex;
+        align-items: flex-start;
+        gap: 25px;
+        transition: 0.3s ease;
+    }
+    
+    .glass-alert:hover {
+        background: rgba(239, 68, 68, 0.08);
+        border-color: rgba(239, 68, 68, 0.3);
+        transform: translateX(10px);
+    }
+
+    .glass-alert-icon {
+        background: rgba(239, 68, 68, 0.15);
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ef4444;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+    }
+
+    .glass-alert-date {
+        font-size: 0.75rem;
+        color: #fca5a5;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="mb-5 pb-4 border-bottom border-secondary border-opacity-25">
+        <h6 class="section-subtitle"><i class="fa-solid fa-satellite-dish text-danger me-2"></i>PLATFORM UPDATES</h6>
+        <h2 class="section-title-huge text-white">OFFICIAL <span class="text-danger">COMMS.</span></h2>
+        <p class="text-muted">System-wide broadcasts, maintenance alerts, and important platform updates.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            {% for ann in announcements %}
+            <div class="glass-alert">
+                <div class="glass-alert-icon">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <div>
+                    <div class="glass-alert-date">{{ ann.created_at|date:"M d, Y" }} • {{ ann.created_at|time:"H:i A" }}</div>
+                    <h3 class="fw-bold mb-3 text-white" style="font-family: 'Rajdhani';">{{ ann.title }}</h3>
+                    <p class="mb-0 text-white-50" style="line-height: 1.7; font-size: 0.95rem;">{{ ann.message|linebreaksbr }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5 my-5">
+                <i class="fa-solid fa-check-circle fa-4x text-muted mb-4 opacity-25"></i>
+                <h4 class="text-white">All Clear</h4>
+                <p class="text-muted">There are no system announcements at this time.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends 'organizers/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* --- MEDIA VAULT THEME --- */
+    .btn-action-pro {
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-family: 'Rajdhani', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: 0.3s;
+        border: none;
+    }
+    .btn-primary-pro { background: #6366f1; color: #fff; }
+    .btn-primary-pro:hover { background: #4f46e5; box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3); transform: translateY(-2px); }
+
+    .glass-upload-card {
+        background: rgba(15, 17, 26, 0.7);
+        border: 1px dashed rgba(99, 102, 241, 0.5);
+        border-radius: 24px;
+        backdrop-filter: blur(15px);
+        padding: 40px;
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .media-card {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #000;
+        border: 1px solid rgba(255,255,255,0.1);
+        aspect-ratio: 1 / 1;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    
+    .media-card img, .media-card video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .delete-overlay {
+        position: absolute;
+        top: 10px; right: 10px;
+        background: rgba(220, 38, 38, 0.8);
+        color: white;
+        width: 35px; height: 35px;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0;
+        transition: 0.3s;
+        text-decoration: none;
+    }
+    .media-card:hover .delete-overlay { opacity: 1; }
+    .delete-overlay:hover { background: #dc2626; transform: scale(1.1); color: white; }
+
+    .play-icon-overlay {
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 3rem;
+        color: rgba(255,255,255,0.7);
+        pointer-events: none;
+    }
+
+    .glass-input {
+        background: rgba(0,0,0,0.3) !important;
+        border: 1px solid rgba(255,255,255,0.1) !important;
+        color: #fff !important;
+        border-radius: 12px;
+        padding: 12px 15px;
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="mb-5">
+        <h1 class="fw-800 text-white mb-1" style="font-family: 'Rajdhani'; font-size: 2.5rem;">EVENT HIGHLIGHTS</h1>
+        <p class="text-info fw-bold mb-0">{{ event.title }} <span class="text-muted fw-normal">| Media Vault</span></p>
+    </div>
+
+    <div class="glass-upload-card">
+        <i class="fa-solid fa-cloud-arrow-up text-primary fa-3x mb-3"></i>
+        <h4 class="text-white fw-bold">Batch Upload Media</h4>
+        <p class="text-muted small mb-4">Select multiple images or videos at once. (Max 50MB per video recommended)</p>
+        
+        <form method="POST" enctype="multipart/form-data" class="d-flex justify-content-center align-items-center gap-3">
+            {% csrf_token %}
+            <input type="file" name="media_files" class="form-control glass-input w-50" accept="image/*,video/*" multiple required>
+            <button type="submit" class="btn-action-pro btn-primary-pro">
+                <i class="fa-solid fa-upload me-2"></i> Upload Files
+            </button>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        {% for h in highlights %}
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="media-card">
+                
+                {% if h.media_type == 'video' %}
+                    <video src="{{ h.media.url }}" loop muted onmouseover="this.play()" onmouseout="this.pause()"></video>
+                    <i class="fa-solid fa-circle-play play-icon-overlay"></i>
+                {% else %}
+                    <img src="{{ h.media.url }}" alt="Highlight">
+                {% endif %}
+
+                <a href="{% url 'delete_highlight' h.id %}" class="delete-overlay" onclick="return confirm('Delete this media file permanently?');">
+                    <i class="fa-solid fa-trash"></i>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fa-solid fa-photo-film fa-3x mb-3 text-muted opacity-25"></i>
+            <h5 class="text-white">No highlights uploaded yet.</h5>
+            <p class="text-muted">Upload photos and videos to showcase this event.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Ultra Pro Organizer Portal Styling */
+    .auth-container {
+        min-height: 100vh;
+        padding: 120px 0 80px;
+        background: radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.15), transparent),
+                    radial-gradient(circle at 90% 90%, rgba(139, 92, 246, 0.1), transparent);
+    }
+
+    .glass-portal-card {
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(25px);
+        border: 1px solid var(--glass-border);
+        border-radius: 40px;
+        padding: 60px;
+        box-shadow: 0 50px 100px rgba(0,0,0,0.6);
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .portal-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    .portal-header h2 {
+        font-family: 'Rajdhani';
+        font-weight: 800;
+        font-size: 3.5rem;
+        letter-spacing: -1px;
+        color: #fff;
+        line-height: 1;
+    }
+
+    .portal-header p {
+        color: var(--primary);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        font-size: 0.8rem;
+    }
+
+    .label-meta {
+        color: #64748b;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 800;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+    }
+
+    .label-meta i {
+        margin-right: 8px;
+        color: var(--primary);
+    }
+
+    .input-glass {
+        background: rgba(255, 255, 255, 0.02) !important;
+        border: 1px solid var(--glass-border) !important;
+        border-radius: 16px !important;
+        color: white !important;
+        padding: 16px 20px !important;
+        transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        height: auto !important; 
+        min-height: 58px !important; 
+    }
+
+    .input-glass:focus {
+        border-color: var(--primary) !important;
+        background: rgba(255, 255, 255, 0.05) !important;
+        box-shadow: 0 0 25px rgba(99, 102, 241, 0.25) !important;
+        outline: none;
+    }
+
+    /* --- NEW: SELECT BOX FIXES --- */
+    select.input-glass {
+        appearance: none;
+        -webkit-appearance: none;
+        cursor: pointer;
+        /* Adds a custom SVG dropdown arrow matching your primary color */
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpath fill='%236366f1' d='M137.4 374.6c12.5 12.5 32.8 12.5 45.3 0l128-128c9.2-9.2 11.9-22.9 6.9-34.9s-16.6-19.8-29.6-19.8L32 192c-12.9 0-24.6 7.8-29.6 19.8s-2.2 25.7 6.9 34.9l128 128z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 20px center;
+        background-size: 12px;
+        padding-right: 40px !important;
+    }
+
+    /* Forces the dropdown menu items to be dark */
+    select.input-glass option {
+        background-color: #0f172a; 
+        color: #ffffff;
+        font-weight: 600;
+        padding: 10px;
+    }
+    
+    select.input-glass option[value=""][disabled] {
+        color: #64748b;
+    }
+
+    /* Custom File Upload Styling */
+    input[type="file"]::file-selector-button {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 10px;
+        margin-right: 15px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 0.75rem;
+        transition: 0.3s;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+        background: var(--accent);
+    }
+
+    .group-divider {
+        font-size: 0.75rem;
+        color: #fff;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 4px;
+        display: flex;
+        align-items: center;
+        margin: 50px 0 30px;
+    }
+
+    .group-divider::after {
+        content: "";
+        height: 1px;
+        flex-grow: 1;
+        background: linear-gradient(to right, var(--glass-border), transparent);
+        margin-left: 25px;
+    }
+
+    .btn-portal-launch {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        border: none;
+        color: white;
+        padding: 20px;
+        border-radius: 20px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        width: 100%;
+        margin-top: 40px;
+        box-shadow: 0 20px 40px rgba(99, 102, 241, 0.35);
+        transition: 0.4s;
+    }
+
+    .btn-portal-launch:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 30px 60px rgba(99, 102, 241, 0.5);
+    }
+</style>
+
+<div class="auth-container">
+    <div class="container">
+        <div class="glass-portal-card">
+            
+            <div class="portal-header">
+                <p>Organizer Application</p>
+                <h2>HOST YOUR <span class="text-primary">VISION.</span></h2>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="group-divider">Professional Identity</div>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="label-meta"><i class="fa-solid fa-signature"></i>Full Name</label>
+                        <input type="text" name="name" class="form-control input-glass" placeholder="Legal Name" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="label-meta"><i class="fa-solid fa-envelope"></i>Business Email</label>
+                        <input type="email" name="email" class="form-control input-glass" placeholder="org@business.com" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="label-meta"><i class="fa-solid fa-phone"></i>Contact Number</label>
+                        <input type="tel" name="phone_number" class="form-control input-glass" placeholder="+91 ..." required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="label-meta"><i class="fa-solid fa-venus-mars"></i>Gender</label>
+                        <select name="gender" class="form-control input-glass" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>    
+                        </select>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="label-meta"><i class="fa-solid fa-map-location-dot"></i>Official Address</label>
+                        <textarea name="address" class="form-control input-glass" rows="2" placeholder="Primary operating office address" required></textarea>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="label-meta"><i class="fa-solid fa-file-shield"></i>ID Verification (Aadhaar / Passport)</label>
+                        <input type="file" name="id_proof" class="form-control input-glass" accept=".pdf,.jpg,.jpeg,.png" required>
+                        <small class="text-muted mt-2 d-block">This info is encrypted and only visible to administrators.</small>
+                    </div>
+                </div>
+
+                <div class="group-divider">Console Access</div>
+                <div class="row g-4">
+                    <div class="col-md-12">
+                        <label class="label-meta"><i class="fa-solid fa-user-gear"></i>Organizer Username</label>
+                        <input type="text" name="username" class="form-control input-glass" placeholder="unique_handle" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="label-meta"><i class="fa-solid fa-lock"></i>Password</label>
+                        <input type="password" name="password" class="form-control input-glass" placeholder="••••••••" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="label-meta"><i class="fa-solid fa-lock-open"></i>Confirm Password</label>
+                        <input type="password" name="password2" class="form-control input-glass" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-portal-launch">
+                    Submit Application <i class="fa-solid fa-rocket ms-2"></i>
+                </button>
+
+                <div class="text-center mt-5">
+                    <p class="text-muted small">Already managing events? <a href="{% url 'login' %}" class="text-primary fw-bold text-decoration-none">Organizer Login</a></p>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

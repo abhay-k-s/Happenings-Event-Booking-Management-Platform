@@ -1,0 +1,327 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* --- Card & Container Styles --- */
+    .booking-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.03);
+        background-color: #fff;
+        overflow: hidden;
+    }
+
+    /* --- Table Styles --- */
+    .booking-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 12px; /* Spacing between rows */
+    }
+
+    .booking-table thead th {
+        background-color: #f8f9fa;
+        color: #8898aa;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border: none;
+        padding: 16px 24px;
+    }
+
+    .booking-table tbody tr {
+        background-color: #fff;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.02); /* Soft shadow for rows */
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .booking-table tbody tr:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+        z-index: 1;
+        position: relative;
+    }
+
+    .booking-table td {
+        padding: 20px 24px;
+        vertical-align: middle;
+        border: none;
+        color: #525f7f;
+        font-size: 0.875rem;
+    }
+
+    /* Rounded corners for rows */
+    .booking-table td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+    .booking-table td:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+
+    /* --- Status Badges --- */
+    .badge-status {
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        display: inline-block;
+        min-width: 80px;
+        text-align: center;
+    }
+    .bg-soft-warning { background-color: #fff3cd; color: #ffc107; }
+    .bg-soft-success { background-color: #d1e7dd; color: #198754; }
+    .bg-soft-danger  { background-color: #f8d7da; color: #dc3545; }
+    .bg-soft-info    { background-color: #cff4fc; color: #0dcaf0; }
+    .bg-soft-secondary { background-color: #e2e3e5; color: #6c757d; }
+
+    /* --- User Avatar --- */
+    .avatar-initial {
+        width: 42px; height: 42px;
+        border-radius: 12px; /* Soft square */
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; color: #fff;
+        font-size: 1.1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        box-shadow: 0 4px 6px rgba(102, 126, 234, 0.3);
+    }
+
+    /* --- Custom Tabs --- */
+    .nav-tabs-custom { border-bottom: 1px solid #f1f1f1; margin-bottom: 0; }
+    .nav-tabs-custom .nav-link {
+        border: none;
+        color: #6c757d;
+        font-weight: 600;
+        padding: 15px 25px;
+        border-bottom: 2px solid transparent;
+        transition: color 0.2s;
+    }
+    .nav-tabs-custom .nav-link.active {
+        color: #5e72e4;
+        border-bottom-color: #5e72e4;
+        background: transparent;
+    }
+    .nav-tabs-custom .nav-link:hover { color: #5e72e4; }
+
+    /* --- Search Box --- */
+    .search-wrap { position: relative; width: 250px; }
+    .search-wrap input {
+        padding-left: 40px;
+        border-radius: 30px;
+        border: 1px solid #e9ecef;
+        background-color: #f8f9fa;
+        height: 38px;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+    }
+    .search-wrap input:focus {
+        background-color: #fff;
+        border-color: #5e72e4;
+        box-shadow: 0 0 0 3px rgba(94, 114, 228, 0.1);
+    }
+    .search-wrap i {
+        position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #adb5bd;
+    }
+</style>
+
+<div class="container-fluid p-0">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">Bookings Management</h4>
+            <p class="text-muted small mb-0">Track and manage all user event reservations.</p>
+        </div>
+        <div class="d-flex align-items-center gap-3 mt-3 mt-md-0">
+             <div class="search-wrap">
+                <i class="fa fa-search"></i>
+                <input type="text" id="bookingSearch" class="form-control" placeholder="Search bookings..." onkeyup="searchTable()">
+            </div>
+            <button class="btn btn-primary btn-sm rounded-pill px-4 shadow-sm fw-bold">
+                <i class="fa fa-download me-2"></i> Export
+            </button>
+        </div>
+    </div>
+
+    <div class="booking-card">
+        
+        <div class="card-header bg-white p-0">
+            <ul class="nav nav-tabs nav-tabs-custom" id="bookingTabs" role="tablist">
+                <li class="nav-item"><button class="nav-link active" onclick="filterStatus('all')">All Bookings</button></li>
+                <li class="nav-item"><button class="nav-link" onclick="filterStatus('pending')">Pending</button></li>
+                <li class="nav-item"><button class="nav-link" onclick="filterStatus('approved')">Approved</button></li>
+                <li class="nav-item"><button class="nav-link" onclick="filterStatus('paid')">Paid</button></li>
+                <li class="nav-item"><button class="nav-link" onclick="filterStatus('rejected')">Rejected</button></li>
+            </ul>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="table-responsive" style="overflow-x: auto;">
+                <table class="booking-table" id="bookingsTable">
+                    <thead>
+                        <tr>
+                            <th>#ID</th>
+                            <th>User Profile</th>
+                            <th>Event Details</th>
+                            <th>Booking Info</th>
+                            <th>ID Proof</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in bookings %}
+                        <tr class="booking-row" data-status="{{ i.Status|lower }}">
+                            
+                            <td><span class="fw-bold text-muted small">#{{ i.id }}</span></td>
+                            
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-initial me-3">
+                                        {{ i.name|slice:":1"|upper }}
+                                    </div>
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-bold text-dark text-truncate" style="max-width: 150px;">{{ i.name }}</span>
+                                        <small class="text-muted" style="font-size: 0.75rem;">{{ i.email }}</small>
+                                        <small class="text-muted mt-1"><i class="fa fa-phone me-1 text-primary"></i>{{ i.phone }}</small>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="d-flex flex-column">
+                                    <span class="fw-bold text-dark">{{ i.event.title }}</span>
+                                    <small class="text-muted"><i class="fa fa-map-pin me-1 text-danger"></i>{{ i.event.venue }}</small>
+                                    <small class="text-primary fw-bold mt-1" style="font-size: 0.75rem;">
+                                        <i class="fa fa-calendar-alt me-1"></i> {{ i.event.date|date:"M d, Y" }}
+                                    </small>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="d-flex flex-column">
+                                    <span class="badge bg-light text-dark border mb-1 align-self-start">{{ i.seat_type }}</span>
+                                    <small class="text-muted"><strong>{{ i.No_of_persons }}</strong> Person(s)</small>
+                                </div>
+                            </td>
+
+                            <td>
+                                {% if i.id_proof %}
+                                <a href="{{ i.id_proof.url }}" target="_blank" class="btn btn-outline-light btn-sm text-dark border shadow-sm">
+                                    <i class="fa fa-eye me-1 text-primary"></i> View
+                                </a>
+                                {% else %}
+                                <span class="text-muted small fst-italic">Missing</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="fw-bold text-dark fs-6">₹{{ i.Total_price }}</span>
+                            </td>
+
+                            <td>
+                                {% if i.Status == 'pending' %}
+                                    <span class="badge-status bg-soft-warning">Pending</span>
+                                {% elif i.Status == 'approved' %}
+                                    <span class="badge-status bg-soft-success">Approved</span>
+                                {% elif i.Status == 'rejected' %}
+                                    <span class="badge-status bg-soft-danger">Rejected</span>
+                                {% elif i.Status == 'paid' %}
+                                    <span class="badge-status bg-soft-info">Paid</span>
+                                {% else %}
+                                    <span class="badge-status bg-soft-secondary">{{ i.Status|default:"Unknown" }}</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-icon btn-light rounded-circle" type="button" data-bs-toggle="dropdown">
+                                        <i class="fa fa-ellipsis-v text-muted"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+                                        <li><a class="dropdown-item rounded" href="#"><i class="fa fa-info-circle me-2 text-primary"></i>Details</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item rounded text-danger" href="#"><i class="fa fa-trash me-2"></i>Remove</a></li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <div class="opacity-50">
+                                    <i class="fa fa-folder-open fa-3x text-secondary mb-3"></i>
+                                    <p class="text-muted mb-0">No booking records found.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <div id="noDataMessage" class="text-center py-5 d-none">
+                    <i class="fa fa-filter fa-2x text-muted mb-3 opacity-50"></i>
+                    <p class="text-muted">No bookings match your current filter.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Status Filter Logic
+    function filterStatus(status) {
+        // Update Active Tab UI
+        const tabs = document.querySelectorAll('.nav-tabs-custom .nav-link');
+        tabs.forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // Filter Rows
+        const rows = document.querySelectorAll('.booking-row');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const rowStatus = row.getAttribute('data-status');
+            if (status === 'all' || rowStatus === status) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        toggleNoData(visibleCount);
+    }
+
+    // 2. Search Logic
+    function searchTable() {
+        const input = document.getElementById('bookingSearch').value.toLowerCase();
+        const rows = document.querySelectorAll('.booking-row');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            if (text.includes(input)) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        toggleNoData(visibleCount);
+    }
+
+    // 3. Helper: Toggle "No Data" Message
+    function toggleNoData(count) {
+        const msg = document.getElementById('noDataMessage');
+        const table = document.getElementById('bookingsTable');
+        
+        if (count === 0) {
+            msg.classList.remove('d-none');
+            table.classList.add('d-none'); // Optional: hide table header if empty
+        } else {
+            msg.classList.add('d-none');
+            table.classList.remove('d-none');
+        }
+    }
+</script>
+
+{% endblock content %}

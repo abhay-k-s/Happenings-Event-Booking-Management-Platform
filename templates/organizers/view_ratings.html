@@ -1,0 +1,161 @@
+{% extends 'organizers/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Glassmorphic Container */
+    .ratings-container {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        border-radius: 32px;
+        padding: 40px;
+        backdrop-filter: blur(15px);
+    }
+
+    .rating-table {
+        width: 100%;
+        border-collapse: collapse;
+        color: var(--text-main);
+    }
+
+    .rating-table thead {
+        background: rgba(255, 255, 255, 0.04);
+    }
+
+    .rating-table th {
+        padding: 20px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--text-dim);
+        border-bottom: 1px solid var(--glass-border);
+        text-align: center;
+    }
+
+    .rating-table td {
+        padding: 24px 20px;
+        border-bottom: 1px solid var(--glass-border);
+        vertical-align: middle;
+        font-size: 0.9rem;
+    }
+
+    /* Star Rating Neon Effect */
+    .star-rating {
+        color: #fbbf24; /* Amber */
+        font-size: 1.1rem;
+        text-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+    }
+    .star-muted {
+        color: rgba(255, 255, 255, 0.1);
+        text-shadow: none;
+    }
+
+    /* Review Text Bubble */
+    .review-bubble {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--glass-border);
+        padding: 15px 20px;
+        border-radius: 18px;
+        color: var(--text-main);
+        font-style: italic;
+        max-width: 350px;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    /* Info Blocks */
+    .meta-info h6 { color: #fff; font-weight: 700; margin-bottom: 4px; font-size: 0.95rem; }
+    .meta-info p { color: var(--text-dim); font-size: 0.75rem; margin: 0; }
+
+    .event-pill {
+        display: inline-block;
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--accent);
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        border: 1px solid var(--accent-glow);
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="mb-5 text-center text-md-start">
+        <h1 class="fw-800 text-white mb-2">Social Feedback</h1>
+        <p class="text-dim">Insights and reviews from guests who attended your events.</p>
+    </div>
+
+    <div class="ratings-container">
+        <div class="table-responsive">
+            <table class="rating-table text-center">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Reviewer</th>
+                        <th>Reference</th>
+                        <th>Score</th>
+                        <th>Testimonial</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in ratings %}
+                    <tr>
+                        <td class="text-dim small">{{ forloop.counter }}</td>
+                        
+                        <td>
+                            <div class="meta-info text-start d-inline-block">
+                                <h6>{{ i.user.user.first_name|default:i.user.user.username }}</h6>
+                                <p><i class="fa-regular fa-envelope me-1"></i> {{ i.user.user.email }}</p>
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="meta-info text-start d-inline-block">
+                                <div class="event-pill mb-1">{{ i.booking.event.title }}</div>
+                                <p class="small opacity-50">Ticket: {{ i.booking.ticket_id }}</p>
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="star-rating">
+                                {% for j in "12345" %}
+                                    {% if forloop.counter <= i.rating %}
+                                        <i class="fa-solid fa-star"></i>
+                                    {% else %}
+                                        <i class="fa-solid fa-star star-muted"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <div class="small mt-1 text-dim fw-bold">{{ i.rating }}/5</div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="review-bubble">
+                                "{{ i.review }}"
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="meta-info">
+                                <h6 class="mb-0">{{ i.created_at|date:"d M" }}</h6>
+                                <p>{{ i.created_at|date:"Y" }}</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="py-5">
+                            <i class="fa-solid fa-face-meh fa-3x mb-3 text-dim opacity-25"></i>
+                            <p class="text-dim">No reviews yet. Feedback will appear here after events conclude.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<br><br>
+{% endblock content %}

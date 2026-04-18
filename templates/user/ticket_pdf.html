@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        @page { size: a4; margin: 0; }
+        body { background-color: #050505; font-family: Helvetica, sans-serif; color: #ffffff; margin: 0; padding: 0; }
+        .wrapper { padding-top: 60pt; text-align: center; }
+        .ticket { width: 320pt; margin: 0 auto; background-color: #0f111a; border: 1pt solid #2a2d3e; border-radius: 30pt; }
+        .header { padding: 30pt; border-bottom: 1pt dashed #2a2d3e; background-color: #161a27; }
+        .brand { color: #6366f1; font-size: 8pt; font-weight: bold; letter-spacing: 2pt; }
+        .title { font-size: 22pt; font-weight: bold; margin: 10pt 0; }
+        .body { padding: 30pt; text-align: left; }
+        .info-table { width: 100%; border-collapse: collapse; }
+        .label { color: #64748b; font-size: 7pt; text-transform: uppercase; font-weight: bold; }
+        .value { font-size: 11pt; color: #ffffff; font-weight: bold; padding-bottom: 15pt; }
+        .footer { padding: 30pt; background-color: #0a0c14; text-align: center; }
+        .qr { width: 110pt; height: 110pt; background-color: #ffffff; padding: 8pt; border-radius: 12pt; }
+        .paid { margin-top: 15pt; color: #10b981; font-size: 9pt; font-weight: bold; border: 0.5pt solid #10b981; padding: 4pt 10pt; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="ticket">
+            <div class="header">
+                <div class="brand">HAPPENINGS • PREMIUM ACCESS</div>
+                <div class="title">{{ booking.event.title|upper }}</div>
+                <div style="color: #6366f1; font-size: 9pt;">📍 {{ booking.event.venue }}</div>
+            </div>
+            <div class="body">
+                <table class="info-table">
+                    <tr>
+                        <td width="50%">
+                            <div class="label">Attendee</div>
+                            <div class="value">{{ booking.name }}</div>
+                        </td>
+                        <td width="50%">
+                            <div class="label">Access Tier</div>
+                            <div class="value" style="color: #6366f1;">{{ booking.seat_type }}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="label">Group Size</div>
+                            <div class="value">{{ booking.No_of_persons }} Guests</div>
+                        </td>
+                       
+                        <td>
+                            <div class="label">Investment</div>
+                            <div class="value">₹ {{ booking.Total_price }}</div>
+                        </td>
+                    </tr>
+                </table>
+                <div class="label" style="margin-top: 5pt;">Pass Reference</div>
+                <div class="value">{{ booking.ticket_id }}</div>
+            </div>
+            <div class="footer">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={{ booking.ticket_id }}" class="qr">
+                <div style="margin-top: 15pt;"><span class="paid">● PAID</span></div>
+                <div style="color: #475569; font-size: 7pt; margin-top: 15pt; font-weight: bold;">
+                    VALID ON {{ booking.event.date|date:"D, d M Y"|upper }} @ {{ booking.event.time }}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
